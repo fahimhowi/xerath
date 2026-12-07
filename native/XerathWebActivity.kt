@@ -28,6 +28,7 @@ class XerathWebActivity : AppCompatActivity() {
     private lateinit var composer: EditText
     private lateinit var sendButton: Button
     private lateinit var transport: WebView
+    private lateinit var rootLayout: LinearLayout
     private val history = mutableListOf<Pair<String, String>>()
     private var backendReady = false
     private var sending = false
@@ -61,8 +62,7 @@ class XerathWebActivity : AppCompatActivity() {
             }
             loadUrl("https://ai.studio/apps/0d597f04-8adc-419b-81c9-4fd54ed06dd2")
         }
-        (findViewById<LinearLayout>(android.R.id.content).getChildAt(0) as LinearLayout)
-            .addView(transport, LinearLayout.LayoutParams(1, 1))
+        rootLayout.addView(transport, LinearLayout.LayoutParams(1, 1))
     }
 
     private fun buildUi() {
@@ -71,6 +71,7 @@ class XerathWebActivity : AppCompatActivity() {
             setBackgroundColor(Color.rgb(13, 15, 20))
             setPadding(dp(16), dp(14), dp(16), dp(12))
         }
+        rootLayout = root
         root.addView(TextView(this).apply {
             text = "XERATH"
             textSize = 25f
