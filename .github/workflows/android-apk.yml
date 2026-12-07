@@ -48,6 +48,29 @@ jobs:
                           print(f"{p}:{n}: {line[:350]}")
           PY
 
+      - name: Inventory app modules and online routes
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "=== SOURCE FILE INVENTORY ==="
+          find extracted -maxdepth 3 -type f \\
+            ! -path '*/node_modules/*' ! -path '*/.git/*' \\
+            | sort | head -250
+          echo "=== PACKAGE SCRIPTS AND DEPENDENCIES ==="
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path('extracted/package.json')
+          if p.exists():
+              d=json.loads(p.read_text())
+              print(json.dumps({'scripts':d.get('scripts',{}),'dependencies':d.get('dependencies',{})},indent=2)[:12000])
+          PY
+          echo "=== FRONTEND API/AUTH ROUTE REFERENCES ==="
+          grep -RInE 'fetch\\(|/api/|signIn|GoogleAuthProvider|initializeApp|AI Studio|ai\.studio|generativelanguage|GEMINI|MODEL' extracted \\
+            --include='*.ts' --include='*.tsx' --include='*.js' --include='*.jsx' --include='*.html' \\
+            --exclude='server.ts' --exclude-dir=node_modules --exclude-dir=dist \\
+            | head -250 || true
+
       - name: Backup original project source before build
         uses: actions/upload-artifact@v5
         with:
