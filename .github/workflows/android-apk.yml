@@ -66,6 +66,24 @@ jobs:
           echo "=== FRONTEND API/AUTH ROUTE REFERENCES ==="
           grep -RInE 'fetch|/api/|signIn|GoogleAuthProvider|initializeApp|AI Studio|ai.studio|generativelanguage|GEMINI|MODEL' extracted --include='*.ts' --include='*.tsx' --include='*.js' --include='*.jsx' --include='*.html' --exclude='server.ts' --exclude-dir=node_modules --exclude-dir=dist | head -250 || true
 
+      - name: Inspect Android app entry points before standalone migration
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "=== ANDROID SOURCE FILES ==="
+          find extracted/android-project/app/src -type f | sort
+          echo "=== MANIFEST ==="
+          find extracted/android-project/app/src -name AndroidManifest.xml -print -exec sed -n '1,220p' {} \;
+          echo "=== ACTIVITY / WEBVIEW / URL REFERENCES ==="
+          grep -RInE 'class .*Activity|WebView|loadUrl|ai\.studio|https?://' extracted/android-project/app/src --include='*.kt' --include='*.java' --include='*.xml' || true
+          echo "=== APP BUILD CONFIG ==="
+          sed -n '1,240p' extracted/android-project/app/build.gradle.kts
+          echo "=== AI PANEL FULL SOURCE ==="
+          sed -n '1,440p' extracted/src/components/AiStudioPanel.tsx
+          echo "=== APP ROUTING AROUND AI STUDIO ==="
+          sed -n '1350,1420p' extracted/src/App.tsx
+          sed -n '2050,2120p' extracted/src/App.tsx
+
       - name: Backup original project source before build
         uses: actions/upload-artifact@v5
         with:
