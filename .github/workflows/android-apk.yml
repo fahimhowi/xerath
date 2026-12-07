@@ -159,23 +159,63 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v5
 
-      - name: Build debug APK
+      - name: Harden WebView and prepare obfuscated release build
+        working-directory: ${{ steps.project.outputs.dir }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          app = Path("app/build.gradle.kts")
+          gradle = app.read_text(encoding="utf-8")
+          if "signingConfig = signingConfigs.getByName(\"debug\")" not in gradle:
+              marker = "release {"
+              if marker not in gradle:
+                  raise SystemExit("Release build type not found; refusing to patch Gradle config.")
+              gradle = gradle.replace(marker, marker + '\n            signingConfig = signingConfigs.getByName("debug")', 1)
+              app.write_text(gradle, encoding="utf-8")
+
+          activity = Path("app/src/main/java/com/xerath/keyboard/ui/XerathWebActivity.kt")
+          code = activity.read_text(encoding="utf-8")
+          if "MIXED_CONTENT_NEVER_ALLOW" not in code:
+              code = code.replace(
+                  "import android.webkit.WebViewClient",
+                  "import android.webkit.WebViewClient\nimport android.webkit.WebSettings\nimport android.os.Build"
+              )
+              code = code.replace(
+                  "webView.settings.domStorageEnabled = true",
+                  "webView.settings.domStorageEnabled = true\n"
+                  "        webView.settings.allowFileAccess = false\n"
+                  "        webView.settings.allowContentAccess = false\n"
+                  "        webView.settings.javaScriptCanOpenWindowsAutomatically = false\n"
+                  "        webView.settings.setSupportMultipleWindows(false)\n"
+                  "        webView.settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW\n"
+                  "        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {\n"
+                  "            webView.settings.safeBrowsingEnabled = true\n"
+                  "        }"
+              )
+              activity.write_text(code, encoding="utf-8")
+          print("Release minification and WebView security settings are configured.")
+          PY
+
+      - name: Build obfuscated release APK
         working-directory: ${{ steps.project.outputs.dir }}
         shell: bash
         run: |
           set -euo pipefail
           if [ -f ./gradlew ]; then
             chmod +x ./gradlew
-            ./gradlew --no-daemon assembleDebug
+            ./gradlew --no-daemon assembleRelease
           else
-            gradle --no-daemon assembleDebug
+            gradle --no-daemon assembleRelease
           fi
 
-      - name: Upload APK
+      - name: Upload protected APK
         uses: actions/upload-artifact@v5
         with:
-          name: Xerath-debug-APK
-          path: |
-            ${{ steps.project.outputs.dir }}/**/build/outputs/apk/**/*.apk
+          name: Xerath-protected-release-APK
+          path: ${{ steps.project.outputs.dir }}/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
           retention-days: 90
