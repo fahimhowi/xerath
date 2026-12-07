@@ -16,9 +16,6 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Xerath build files
-        uses: actions/checkout@v4
-
       - name: Download original Xerath project
         shell: bash
         run: |
@@ -36,7 +33,7 @@ jobs:
           set -euo pipefail
           TARGET="extracted/android-project/app/src/main/java/com/xerath/keyboard/ui/XerathWebActivity.kt"
           mkdir -p "$(dirname "$TARGET")"
-          cp native/XerathWebActivity.kt "$TARGET"
+          curl --fail --location --retry 3 https://raw.githubusercontent.com/fahimhowi/xerath/main/native/XerathWebActivity.kt --output "$TARGET"
           echo "Native Android UI applied; AI Studio UI is not displayed."
 
       - name: Fix Kotlin compiler compatibility
