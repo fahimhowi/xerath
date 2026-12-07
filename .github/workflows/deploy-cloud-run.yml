@@ -59,6 +59,7 @@ jobs:
         uses: google-github-actions/setup-gcloud@v2
 
       - name: Deploy Xerath backend and web app
+        id: deploy
         shell: bash
         run: |
           set -euo pipefail
@@ -71,8 +72,64 @@ jobs:
             --set-env-vars "NODE_ENV=production,GOOGLE_CLOUD_PROJECT=$GCP_PROJECT_ID" \
             --set-secrets "GEMINI_API_KEY=GEMINI_API_KEY:latest,SESSION_SECRET=XERATH_SESSION_SECRET:latest" \
             --quiet
-          echo "Xerath Cloud Run service deployed."
-          gcloud run services describe "$CLOUD_RUN_SERVICE" \
-            --project "$GCP_PROJECT_ID" \
-            --region "$GCP_REGION" \
-            --format="value(status.url)"
+          SERVICE_URL="$(gcloud run services describe "$CLOUD_RUN_SERVICE" \
+            --project "$GCP_PROJECT_ID" --region "$GCP_REGION" \
+            --format='value(status.url)')"
+          test -n "$SERVICE_URL"
+          echo "service_url=$SERVICE_URL" >> "$GITHUB_OUTPUT"
+          echo "Xerath service is live at $SERVICE_URL"
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v5
+
+      - name: Point Android app to its own Xerath service
+        env:
+          SERVICE_URL: ${{ steps.deploy.outputs.service_url }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          activity = Path("source/android-project/app/src/main/java/com/xerath/keyboard/ui/XerathWebActivity.kt")
+          text = activity.read_text(encoding="utf-8")
+          old = 'webView.loadUrl("https://ai.studio/apps/0d597f04-8adc-419b-81c9-4fd54ed06dd2")'
+          new = 'webView.loadUrl("' + os.environ["SERVICE_URL"] + '")'
+          if old not in text:
+              raise SystemExit("Expected AI Studio URL was not found; refusing to patch the wrong source.")
+          activity.write_text(text.replace(old, new), encoding="utf-8")
+          engine = Path("source/android-project/app/src/main/java/com/xerath/keyboard/engine/BengaliPhoneticEngine.kt")
+          code = engine.read_text(encoding="utf-8")
+          old_block = """            DIGITS[ch]?.let {
+                sb.append(it)
+                prevWasConsonant = false
+                idx++
+                continue
+            }"""
+          new_block = """            if (DIGITS.containsKey(ch)) {
+                sb.append(DIGITS[ch]!!)
+                prevWasConsonant = false
+                idx++
+                continue
+            }"""
+          if old_block in code:
+              engine.write_text(code.replace(old_block, new_block), encoding="utf-8")
+          PY
+
+      - name: Build standalone Xerath Android APK
+        working-directory: source/android-project
+        run: gradle assembleDebug
+
+      - name: Upload Xerath Android APK
+        uses: actions/upload-artifact@v5
+        with:
+          name: Xerath-Standalone-Android-APK
+          path: source/android-project/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 90
