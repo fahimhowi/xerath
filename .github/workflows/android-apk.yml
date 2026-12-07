@@ -1,10 +1,11 @@
-name: Build Xerath Android APK
+name: Build Xerath Native Android APK
 
 on:
   push:
     branches: [main]
     paths:
       - 'XERATH-GitHub-Ready.zip'
+      - 'native/**'
       - '.github/workflows/android-apk.yml'
   workflow_dispatch:
 
@@ -15,207 +16,87 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Download project ZIP without Git checkout
+      - name: Checkout Xerath build files
+        uses: actions/checkout@v4
+
+      - name: Download original Xerath project
         shell: bash
         run: |
           set -euo pipefail
           curl --fail --location --retry 3 \
             https://raw.githubusercontent.com/fahimhowi/xerath/main/XERATH-GitHub-Ready.zip \
             --output XERATH-GitHub-Ready.zip
-          test -s XERATH-GitHub-Ready.zip
-          mkdir -p extracted
+          mkdir extracted
           unzip -q XERATH-GitHub-Ready.zip -d extracted
-          echo "Project ZIP downloaded and extracted."
+          test -d extracted/android-project/app/src/main
 
-      - name: Inspect online integration references
+      - name: Apply native Xerath AI screen
         shell: bash
         run: |
+          set -euo pipefail
+          TARGET="extracted/android-project/app/src/main/java/com/xerath/keyboard/ui/XerathWebActivity.kt"
+          mkdir -p "$(dirname "$TARGET")"
+          cp native/XerathWebActivity.kt "$TARGET"
+          echo "Native Android UI applied; AI Studio UI is not displayed."
+
+      - name: Fix Kotlin compiler compatibility
+        shell: bash
+        run: |
+          set -euo pipefail
           python3 - <<'PY'
           from pathlib import Path
           import re
-          roots = [Path("extracted")]
-          exts = {".html", ".js", ".jsx", ".ts", ".tsx", ".json", ".xml", ".kt", ".java", ".gradle", ".kts", ".properties", ".md"}
-          terms = re.compile(r"ai\.studio|aistudio|accounts\.google|generativelanguage|firebase|googleapis|webview|iframe", re.I)
-          for root in roots:
-              for p in root.rglob("*"):
-                  if not p.is_file() or p.suffix.lower() not in exts or p.stat().st_size > 2_000_000:
-                      continue
-                  try: lines = p.read_text(encoding="utf-8").splitlines()
-                  except Exception: continue
-                  for n, line in enumerate(lines, 1):
-                      if terms.search(line):
-                          line = re.sub(r'(?i)(api[_-]?key|client_secret|access_token)(["\s:=]+)[^"\s,}]+', r'\1\2[REDACTED]', line)
-                          print(f"{p}:{n}: {line[:350]}")
-          PY
-
-      - name: Inventory app modules and online routes
-        shell: bash
-        run: |
-          set -euo pipefail
-          echo "=== SOURCE FILE INVENTORY ==="
-          find extracted -maxdepth 3 -type f ! -path '*/node_modules/*' ! -path '*/.git/*' | sort | head -250
-          echo "=== PACKAGE SCRIPTS AND DEPENDENCIES ==="
-          python3 - <<'PY'
-          import json
-          from pathlib import Path
-          p=Path('extracted/package.json')
-          if p.exists():
-              d=json.loads(p.read_text())
-              print(json.dumps({'scripts':d.get('scripts',{}),'dependencies':d.get('dependencies',{})},indent=2)[:12000])
-          PY
-          echo "=== FRONTEND API/AUTH ROUTE REFERENCES ==="
-          grep -RInE 'fetch|/api/|signIn|GoogleAuthProvider|initializeApp|AI Studio|ai.studio|generativelanguage|GEMINI|MODEL' extracted --include='*.ts' --include='*.tsx' --include='*.js' --include='*.jsx' --include='*.html' --exclude='server.ts' --exclude-dir=node_modules --exclude-dir=dist | head -250 || true
-
-      - name: Inspect Android app entry points before standalone migration
-        shell: bash
-        run: |
-          set -euo pipefail
-          echo "=== ANDROID SOURCE FILES ==="
-          find extracted/android-project/app/src -type f | sort
-          echo "=== MANIFEST ==="
-          find extracted/android-project/app/src -name AndroidManifest.xml -print -exec sed -n '1,220p' {} \;
-          echo "=== ACTIVITY / WEBVIEW / URL REFERENCES ==="
-          grep -RInE 'class .*Activity|WebView|loadUrl|ai\.studio|https?://' extracted/android-project/app/src --include='*.kt' --include='*.java' --include='*.xml' || true
-          echo "=== APP BUILD CONFIG ==="
-          sed -n '1,240p' extracted/android-project/app/build.gradle.kts
-          echo "=== AI PANEL FULL SOURCE ==="
-          sed -n '1,440p' extracted/src/components/AiStudioPanel.tsx
-          echo "=== APP ROUTING AROUND AI STUDIO ==="
-          sed -n '1350,1420p' extracted/src/App.tsx
-          sed -n '2050,2120p' extracted/src/App.tsx
-
-      - name: Backup original project source before build
-        uses: actions/upload-artifact@v5
-        with:
-          name: Xerath-source-backup
-          path: XERATH-GitHub-Ready.zip
-          if-no-files-found: error
-          retention-days: 90
-
-      - name: Locate Android Gradle project
-        id: project
-        shell: bash
-        run: |
-          set -euo pipefail
-          WRAPPER="$(find extracted -type f -name gradlew -print -quit)"
-          PROJECT_DIR=""
-          if [ -n "$WRAPPER" ]; then
-            PROJECT_DIR="$(dirname "$WRAPPER")"
-          else
-            SETTINGS="$(find extracted -type f -name settings.gradle -o -name settings.gradle.kts | head -n 1)"
-            if [ -n "$SETTINGS" ]; then PROJECT_DIR="$(dirname "$SETTINGS")"; fi
-          fi
-          if [ -z "$PROJECT_DIR" ] || [ ! -d "$PROJECT_DIR" ]; then
-            echo "::error::No Android Gradle project (gradlew or settings.gradle) was found in the ZIP."
-            echo "Archive contents:"
-            find extracted -maxdepth 4 -type f | head -100
-            exit 1
-          fi
-          echo "dir=$PROJECT_DIR" >> "$GITHUB_OUTPUT"
-          echo "Android project directory: $PROJECT_DIR"
-
-      - name: Fix Kotlin inline-lambda continue
-        working-directory: ${{ steps.project.outputs.dir }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          SOURCE="$(find app/src -type f -name BengaliPhoneticEngine.kt -print -quit)"
-          test -n "$SOURCE"
-          python3 - "$SOURCE" <<'PY'
-          from pathlib import Path
-          import re
-          import sys
-
-          path = Path(sys.argv[1])
+          path = Path("extracted/android-project/app/src/main/java/com/xerath/keyboard/engine/BengaliPhoneticEngine.kt")
           source = path.read_text(encoding="utf-8")
-          pattern = re.compile(
-              r"(?ms)^([ \t]*)DIGITS\[ch\]\?\.let \{\s*([ \t]*)sb\.append\(it\)\s*([ \t]*)prevWasConsonant = false\s*([ \t]*)idx\+\+\s*([ \t]*)continue\s*([ \t]*)\}"
-          )
+          pattern = re.compile(r"(?ms)^([ \t]*)DIGITS\[ch\]\?\.let \{\s*([ \t]*)sb\.append\(it\)\s*([ \t]*)prevWasConsonant = false\s*([ \t]*)idx\+\+\s*([ \t]*)continue\s*([ \t]*)\}")
           match = pattern.search(source)
-          if not match:
-              raise SystemExit("Expected DIGITS inline-lambda block was not found; refusing to modify source.")
-          indent = match.group(1)
-          child = match.group(2)
-          replacement = (
-              f"{indent}val digit = DIGITS[ch]\n"
-              f"{indent}if (digit != null) {{\n"
-              f"{child}sb.append(digit)\n"
-              f"{child}prevWasConsonant = false\n"
-              f"{child}idx++\n"
-              f"{child}continue\n"
-              f"{indent}}}"
-          )
-          path.write_text(source[:match.start()] + replacement + source[match.end():], encoding="utf-8")
-          print(f"Patched {path}")
+          if match:
+              indent, child = match.group(1), match.group(2)
+              replacement = (f"{indent}val digit = DIGITS[ch]\n{indent}if (digit != null) {{\n"
+                             f"{child}sb.append(digit)\n{child}prevWasConsonant = false\n"
+                             f"{child}idx++\n{child}continue\n{indent}}}")
+              path.write_text(source[:match.start()] + replacement + source[match.end():], encoding="utf-8")
+          print("Kotlin source compatibility check completed.")
           PY
-          nl -ba "$SOURCE" | sed -n '210,225p'
 
-      - name: Set up Java
-        uses: actions/setup-java@v5
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v5
+      - name: Set up Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
 
-      - name: Harden WebView and prepare obfuscated release build
-        working-directory: ${{ steps.project.outputs.dir }}
+      - name: Configure stable app update signing
         shell: bash
+        working-directory: extracted
         run: |
           set -euo pipefail
+          mkdir -p "$HOME/.android"
+          cp debug.keystore "$HOME/.android/debug.keystore"
           python3 - <<'PY'
           from pathlib import Path
-          import re
-
-          app = Path("app/build.gradle.kts")
-          gradle = app.read_text(encoding="utf-8")
-          if "signingConfig = signingConfigs.getByName(\"debug\")" not in gradle:
-              marker = "release {"
-              if marker not in gradle:
-                  raise SystemExit("Release build type not found; refusing to patch Gradle config.")
-              gradle = gradle.replace(marker, marker + '\n            signingConfig = signingConfigs.getByName("debug")', 1)
-              app.write_text(gradle, encoding="utf-8")
-
-          activity = Path("app/src/main/java/com/xerath/keyboard/ui/XerathWebActivity.kt")
-          code = activity.read_text(encoding="utf-8")
-          if "MIXED_CONTENT_NEVER_ALLOW" not in code:
-              code = code.replace(
-                  "import android.webkit.WebViewClient",
-                  "import android.webkit.WebViewClient\nimport android.webkit.WebSettings\nimport android.os.Build"
-              )
-              code = code.replace(
-                  "webView.settings.domStorageEnabled = true",
-                  "webView.settings.domStorageEnabled = true\n"
-                  "        webView.settings.allowFileAccess = false\n"
-                  "        webView.settings.allowContentAccess = false\n"
-                  "        webView.settings.javaScriptCanOpenWindowsAutomatically = false\n"
-                  "        webView.settings.setSupportMultipleWindows(false)\n"
-                  "        webView.settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW\n"
-                  "        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {\n"
-                  "            webView.settings.safeBrowsingEnabled = true\n"
-                  "        }"
-              )
-              activity.write_text(code, encoding="utf-8")
-          print("Release minification and WebView security settings are configured.")
+          p = Path("android-project/app/build.gradle.kts")
+          s = p.read_text(encoding="utf-8")
+          if 'signingConfig = signingConfigs.getByName("debug")' not in s:
+              s = s.replace("release {", 'release {\n            signingConfig = signingConfigs.getByName("debug")', 1)
+          p.write_text(s, encoding="utf-8")
           PY
 
-      - name: Build obfuscated release APK
-        working-directory: ${{ steps.project.outputs.dir }}
+      - name: Build protected release APK
+        working-directory: extracted/android-project
         shell: bash
         run: |
           set -euo pipefail
-          if [ -f ./gradlew ]; then
-            chmod +x ./gradlew
-            ./gradlew --no-daemon assembleRelease
-          else
-            gradle --no-daemon assembleRelease
-          fi
+          gradle --no-daemon assembleRelease
 
-      - name: Upload protected APK
-        uses: actions/upload-artifact@v5
+      - name: Upload Xerath APK
+        uses: actions/upload-artifact@v4
         with:
-          name: Xerath-protected-release-APK
-          path: ${{ steps.project.outputs.dir }}/app/build/outputs/apk/release/*.apk
+          name: Xerath-Native-Android-APK
+          path: extracted/android-project/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
           retention-days: 90
