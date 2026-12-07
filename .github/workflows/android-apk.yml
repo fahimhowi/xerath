@@ -64,10 +64,7 @@ jobs:
               print(json.dumps({'scripts':d.get('scripts',{}),'dependencies':d.get('dependencies',{})},indent=2)[:12000])
           PY
           echo "=== FRONTEND API/AUTH ROUTE REFERENCES ==="
-          grep -RInE 'fetch\\(|/api/|signIn|GoogleAuthProvider|initializeApp|AI Studio|ai\.studio|generativelanguage|GEMINI|MODEL' extracted \\
-            --include='*.ts' --include='*.tsx' --include='*.js' --include='*.jsx' --include='*.html' \\
-            --exclude='server.ts' --exclude-dir=node_modules --exclude-dir=dist \\
-            | head -250 || true
+          grep -RInE 'fetch|/api/|signIn|GoogleAuthProvider|initializeApp|AI Studio|ai.studio|generativelanguage|GEMINI|MODEL' extracted --include='*.ts' --include='*.tsx' --include='*.js' --include='*.jsx' --include='*.html' --exclude='server.ts' --exclude-dir=node_modules --exclude-dir=dist | head -250 || true
 
       - name: Backup original project source before build
         uses: actions/upload-artifact@v5
