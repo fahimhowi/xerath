@@ -37,7 +37,7 @@ jobs:
           if [ -n "$WRAPPER" ]; then
             PROJECT_DIR="$(dirname "$WRAPPER")"
           else
-            SETTINGS="$(find extracted -type f \\( -name settings.gradle -o -name settings.gradle.kts \\) -print -quit)"
+            SETTINGS="$(find extracted -type f -name settings.gradle -o -name settings.gradle.kts | head -n 1)"
             if [ -n "$SETTINGS" ]; then PROJECT_DIR="$(dirname "$SETTINGS")"; fi
           fi
           if [ -z "$PROJECT_DIR" ] || [ ! -d "$PROJECT_DIR" ]; then
@@ -58,26 +58,34 @@ jobs:
           test -n "$SOURCE"
           python3 - "$SOURCE" <<'PY'
           from pathlib import Path
+          import re
           import sys
 
           path = Path(sys.argv[1])
           source = path.read_text(encoding="utf-8")
-          old = """            DIGITS[ch]?.let {
-                          sb.append(it)
-                          prevWasConsonant = false
-                          idx++
-                          continue
-                      }"""
-          new = """            val digit = DIGITS[ch]
-                      if (digit != null) {
-                          sb.append(digit)
-                          prevWasConsonant = false
-                          idx++
-                          continue
-                      }"""
-          if old not in source:
+          pattern = re.compile(
+              r"(?m)^([ \t]*)DIGITS\\[ch\\]\\?\\.let \\{\\n"
+              r"([ \t]*)sb\\.append\\(it\\)\\n"
+              r"([ \t]*)prevWasConsonant = false\\n"
+              r"([ \t]*)idx\\+\\+\\n"
+              r"([ \t]*)continue\\n"
+              r"([ \t]*)\\}"
+          )
+          match = pattern.search(source)
+          if not match:
               raise SystemExit("Expected DIGITS inline-lambda block was not found; refusing to modify source.")
-          path.write_text(source.replace(old, new, 1), encoding="utf-8")
+          indent = match.group(1)
+          child = match.group(2)
+          replacement = (
+              f"{indent}val digit = DIGITS[ch]\n"
+              f"{indent}if (digit != null) {{\n"
+              f"{child}sb.append(digit)\n"
+              f"{child}prevWasConsonant = false\n"
+              f"{child}idx++\n"
+              f"{child}continue\n"
+              f"{indent}}}"
+          )
+          path.write_text(source[:match.start()] + replacement + source[match.end():], encoding="utf-8")
           print(f"Patched {path}")
           PY
           nl -ba "$SOURCE" | sed -n '210,225p'
