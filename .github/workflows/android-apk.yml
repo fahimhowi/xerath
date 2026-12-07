@@ -27,6 +27,14 @@ jobs:
           unzip -q XERATH-GitHub-Ready.zip -d extracted
           echo "Project ZIP downloaded and extracted."
 
+      - name: Backup original project source before build
+        uses: actions/upload-artifact@v5
+        with:
+          name: Xerath-source-backup
+          path: XERATH-GitHub-Ready.zip
+          if-no-files-found: error
+          retention-days: 90
+
       - name: Locate Android Gradle project
         id: project
         shell: bash
@@ -113,4 +121,4 @@ jobs:
           path: |
             ${{ steps.project.outputs.dir }}/**/build/outputs/apk/**/*.apk
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 90
