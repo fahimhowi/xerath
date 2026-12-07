@@ -53,9 +53,7 @@ jobs:
         run: |
           set -euo pipefail
           echo "=== SOURCE FILE INVENTORY ==="
-          find extracted -maxdepth 3 -type f \\
-            ! -path '*/node_modules/*' ! -path '*/.git/*' \\
-            | sort | head -250
+          find extracted -maxdepth 3 -type f ! -path '*/node_modules/*' ! -path '*/.git/*' | sort | head -250
           echo "=== PACKAGE SCRIPTS AND DEPENDENCIES ==="
           python3 - <<'PY'
           import json
