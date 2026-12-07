@@ -37,7 +37,7 @@ jobs:
           if [ -n "$WRAPPER" ]; then
             PROJECT_DIR="$(dirname "$WRAPPER")"
           else
-            SETTINGS="$(find extracted -type f \( -name settings.gradle -o -name settings.gradle.kts \) -print -quit)"
+            SETTINGS="$(find extracted -type f \\( -name settings.gradle -o -name settings.gradle.kts \\) -print -quit)"
             if [ -n "$SETTINGS" ]; then PROJECT_DIR="$(dirname "$SETTINGS")"; fi
           fi
           if [ -z "$PROJECT_DIR" ] || [ ! -d "$PROJECT_DIR" ]; then
@@ -49,19 +49,38 @@ jobs:
           echo "dir=$PROJECT_DIR" >> "$GITHUB_OUTPUT"
           echo "Android project directory: $PROJECT_DIR"
 
-      - name: Show Bengali phonetic engine source around compiler error
+      - name: Fix Kotlin inline-lambda continue
         working-directory: ${{ steps.project.outputs.dir }}
         shell: bash
         run: |
           set -euo pipefail
           SOURCE="$(find app/src -type f -name BengaliPhoneticEngine.kt -print -quit)"
-          if [ -z "$SOURCE" ]; then
-            echo "::error::BengaliPhoneticEngine.kt was not found under app/src"
-            find app/src -type f | head -100
-            exit 1
-          fi
-          echo "Source file: $SOURCE"
-          nl -ba "$SOURCE" | sed -n '205,225p'
+          test -n "$SOURCE"
+          python3 - "$SOURCE" <<'PY'
+          from pathlib import Path
+          import sys
+
+          path = Path(sys.argv[1])
+          source = path.read_text(encoding="utf-8")
+          old = """            DIGITS[ch]?.let {
+                          sb.append(it)
+                          prevWasConsonant = false
+                          idx++
+                          continue
+                      }"""
+          new = """            val digit = DIGITS[ch]
+                      if (digit != null) {
+                          sb.append(digit)
+                          prevWasConsonant = false
+                          idx++
+                          continue
+                      }"""
+          if old not in source:
+              raise SystemExit("Expected DIGITS inline-lambda block was not found; refusing to modify source.")
+          path.write_text(source.replace(old, new, 1), encoding="utf-8")
+          print(f"Patched {path}")
+          PY
+          nl -ba "$SOURCE" | sed -n '210,225p'
 
       - name: Set up Java
         uses: actions/setup-java@v5
