@@ -15,19 +15,17 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v5
-        with:
-          ref: main
-
-      - name: Extract project archive
+      - name: Download project ZIP without Git checkout
         shell: bash
         run: |
           set -euo pipefail
+          curl --fail --location --retry 3 \
+            https://raw.githubusercontent.com/fahimhowi/xerath/main/XERATH-GitHub-Ready.zip \
+            --output XERATH-GitHub-Ready.zip
+          test -s XERATH-GitHub-Ready.zip
           mkdir -p extracted
           unzip -q XERATH-GitHub-Ready.zip -d extracted
-          echo "Archive extracted."
-          find extracted -maxdepth 5 \( -name settings.gradle -o -name settings.gradle.kts -o -name gradlew \) -print
+          echo "Project ZIP downloaded and extracted."
 
       - name: Locate Android Gradle project
         id: project
@@ -35,15 +33,17 @@ jobs:
         run: |
           set -euo pipefail
           WRAPPER="$(find extracted -type f -name gradlew -print -quit)"
+          PROJECT_DIR=""
           if [ -n "$WRAPPER" ]; then
             PROJECT_DIR="$(dirname "$WRAPPER")"
           else
             SETTINGS="$(find extracted -type f \( -name settings.gradle -o -name settings.gradle.kts \) -print -quit)"
-            PROJECT_DIR=""
             if [ -n "$SETTINGS" ]; then PROJECT_DIR="$(dirname "$SETTINGS")"; fi
           fi
           if [ -z "$PROJECT_DIR" ] || [ ! -d "$PROJECT_DIR" ]; then
             echo "::error::No Android Gradle project (gradlew or settings.gradle) was found in the ZIP."
+            echo "Archive contents:"
+            find extracted -maxdepth 4 -type f | head -100
             exit 1
           fi
           echo "dir=$PROJECT_DIR" >> "$GITHUB_OUTPUT"
