@@ -19,11 +19,14 @@ public class WorldActionTarget : MonoBehaviour
                 PlayerPrefs.Save();
                 break;
             case ActionType.FinishMission:
-                if (PlayerPrefs.GetInt("xerath_mission_active", 0) == 1)
+                if (PlayerPrefs.GetInt("xerath_mission_active", 0) == 1 &&
+                    PlayerPrefs.GetInt("xerath_guide_met", 0) == 1)
                 {
                     PlayerPrefs.SetInt("xerath_mission_active", 0);
                     PlayerPrefs.SetInt("xerath_mission_done", 1);
+                    PlayerPrefs.SetInt("xerath_guide_met", 0);
                     OfflineSave.AddCoins(100);
+                    PlayerPrefs.Save();
                 }
                 break;
             case ActionType.EnterInterior:
@@ -36,7 +39,12 @@ public class WorldActionTarget : MonoBehaviour
                 }
                 break;
             case ActionType.Shop:
-                if (shopReward > 0) OfflineSave.AddCoins(shopReward);
+                if (shopReward > 0 && PlayerPrefs.GetInt("xerath_shop_claimed", 0) == 0)
+                {
+                    OfflineSave.AddCoins(shopReward);
+                    PlayerPrefs.SetInt("xerath_shop_claimed", 1);
+                    PlayerPrefs.Save();
+                }
                 break;
         }
     }
