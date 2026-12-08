@@ -43,10 +43,10 @@ jobs:
           current = rules.read_text(encoding="utf-8")
           marker = "match /users/{userId}/nativeChats/{chatId}"
           if marker not in current:
-              pos = current.rfind("\n  }\n}")
+              pos = current.rfind("  }\\n}")
               if pos < 0:
                   raise SystemExit("Firestore documents match closing brace not found")
-              current = current[:pos] + "\n    " + snippet.replace("\n", "\n    ") + current[pos:]
+              current = current[:pos] + "\\n    " + snippet.replace("\\n", "\\n    ") + "\\n" + current[pos:]
               rules.write_text(current, encoding="utf-8")
           print("Merged rules prepared; Firebase Console publish is still required.")
           PY
