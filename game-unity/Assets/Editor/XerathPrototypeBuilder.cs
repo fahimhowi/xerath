@@ -92,10 +92,28 @@ public static class XerathPrototypeBuilder
             float height = 8 + ((index*7)%17);
             float bx = side * (15 + (index%2)*9);
             float bz = z * 22;
+            float buildingWidth = 12 + (index%3)*3;
+            float buildingDepth = 14 + (index%2)*4;
             MakeCube("City Building " + index, new Vector3(bx,height/2f,bz),
-                new Vector3(12 + (index%3)*3,height,14 + (index%2)*4), buildingColors[index%buildingColors.Length]);
+                new Vector3(buildingWidth,height,buildingDepth), buildingColors[index%buildingColors.Length]);
+            DecorateBuilding("City Building " + index, bx, bz, buildingWidth, buildingDepth, height);
             index++;
         }
+
+        // Street furniture and road lighting
+        for (int i=-4;i<=4;i++)
+        {
+            MakeStreetLight("Main Street Lamp A " + i, new Vector3(-10.5f,0,i*24f));
+            MakeStreetLight("Main Street Lamp B " + i, new Vector3(10.5f,0,i*24f));
+        }
+        for (int i=-3;i<=3;i++)
+        {
+            MakeStreetLight("Cross Street Lamp A " + i, new Vector3(i*28f,0,-9.5f));
+            MakeStreetLight("Cross Street Lamp B " + i, new Vector3(i*28f,0,9.5f));
+        }
+        MakeBench("Riverside Bench A", new Vector3(-24,0,68), 90f);
+        MakeBench("Riverside Bench B", new Vector3(28,0,68), 90f);
+        MakeBench("Coastal Bench", new Vector3(0,0,-116), 0f);
 
         // Airport district, runway, terminal, hangar and helipad
         MakeCube("Airport Runway", new Vector3(72,0.04f,-76), new Vector3(112,0.16f,15), new Color(0.16f,0.17f,0.18f));
@@ -309,6 +327,63 @@ public static class XerathPrototypeBuilder
 
 
 
+
+    static void DecorateBuilding(string name, float x, float z, float width, float depth, float height)
+    {
+        Material glass = NewMaterial(new Color(0.16f,0.28f,0.36f));
+        Material trim = NewMaterial(new Color(0.83f,0.78f,0.62f));
+        int floors = Mathf.Max(1, Mathf.FloorToInt(height/3.2f));
+        int columns = Mathf.Max(2, Mathf.FloorToInt(width/3.2f));
+        for (int floor=0; floor<floors; floor++)
+        for (int col=0; col<columns; col++)
+        {
+            float wx = x - width*0.5f + (col+0.5f)*width/columns;
+            float wy = 1.7f + floor*3.1f;
+            float wz = z + depth*0.5f + 0.07f;
+            MakeCube(name+" Window "+floor+" "+col, new Vector3(wx,wy,wz),
+                new Vector3(1.05f,1.25f,0.10f), glass);
+            MakeCube(name+" Window Sill "+floor+" "+col, new Vector3(wx,wy-0.68f,wz+0.04f),
+                new Vector3(1.2f,0.10f,0.18f), trim);
+        }
+        MakeCube(name+" Roof Edge", new Vector3(x,height+0.12f,z),
+            new Vector3(width+0.35f,0.24f,depth+0.35f), trim);
+    }
+
+    static void MakeStreetLight(string name, Vector3 position)
+    {
+        var pole = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        pole.name = name+" Pole";
+        pole.transform.position = position + new Vector3(0,3.1f,0);
+        pole.transform.localScale = new Vector3(0.16f,3.1f,0.16f);
+        pole.GetComponent<Renderer>().material = NewMaterial(new Color(0.20f,0.22f,0.24f));
+        var arm = MakeCube(name+" Arm", position+new Vector3(0.65f,5.9f,0), new Vector3(1.4f,0.12f,0.14f), new Color(0.20f,0.22f,0.24f));
+        var lamp = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        lamp.name = name+" Lamp";
+        lamp.transform.position = position+new Vector3(1.25f,5.82f,0);
+        lamp.transform.localScale = Vector3.one*0.34f;
+        lamp.GetComponent<Renderer>().material = NewMaterial(new Color(1f,0.83f,0.48f));
+        var light = lamp.AddComponent<Light>();
+        light.type = LightType.Point;
+        light.range = 10f;
+        light.intensity = 0.75f;
+        light.color = new Color(1f,0.82f,0.58f);
+    }
+
+    static void MakeBench(string name, Vector3 position, float rotation)
+    {
+        var root = new GameObject(name);
+        root.transform.position = position;
+        root.transform.rotation = Quaternion.Euler(0,rotation,0);
+        var seat = MakeCube(name+" Seat", position+Vector3.up*0.55f, new Vector3(2.2f,0.16f,0.65f), new Color(0.42f,0.24f,0.12f));
+        seat.transform.SetParent(root.transform,true);
+        var back = MakeCube(name+" Back", position+new Vector3(0,1.05f,-0.25f), new Vector3(2.2f,0.85f,0.14f), new Color(0.42f,0.24f,0.12f));
+        back.transform.SetParent(root.transform,true);
+        for(int side=-1;side<=1;side+=2)
+        {
+            var leg=MakeCube(name+" Leg "+side,position+new Vector3(side*0.82f,0.27f,0),new Vector3(0.12f,0.55f,0.45f),new Color(0.18f,0.19f,0.20f));
+            leg.transform.SetParent(root.transform,true);
+        }
+    }
 
     static void MakeAircraft(string name, Vector3 position, bool helicopter)
     {
