@@ -23,6 +23,8 @@
 - Wanted level prototype: fictional city mischief, ধাপে ধাপে police response, helicopter ও story-event army support
 - Airport district: runway, terminal, hangar, helipad, passenger plane ও helicopter patrol
 - On-screen minimap: player location, mission marker, guide ও airport marker
+- Procedural character models: player, Rafi ও pedestrians-এর simple body/head/limb mesh এবং movement অনুযায়ী lightweight walk-cycle animation
+- Traffic visuals: গাড়িতে rotating wheels, front/rear lights এবং চলার সময় wheel animation
 - Combat prototype: mobile HIT button, cooldown-based melee action, practice dummy targets, target health ও respawn; non-graphic
 - Player health prototype এবং ধীরে ধীরে recovery
 - Offline player position/coin save এবং graphics/FPS cap settings
@@ -37,6 +39,6 @@ Unity Editor-এ game-unity folder project হিসেবে খুলুন।
 Unity Editor থেকে Android Build Support, SDK/NDK এবং OpenJDK install করে Android platform-এ switch করতে হবে। APK build Unity Editor/Unity build runner ছাড়া সম্পন্ন হয় না। Repository-র পুরোনো native APK workflow Unity project build করে না; সেটি মূল app source-এর জন্য।
 
 ## বর্তমান সীমাবদ্ধতা
-এটি একত্রিত প্রথম gameplay prototype, সম্পূর্ণ open-world release নয়। Buildings, aircraft, responders ও character এখন placeholder geometry; combat-ও শুধু practice-target melee prototype—সম্পূর্ণ combat/weapon system নয়। Aircraft flight এখন arcade prototype; বাস্তবসম্মত flight physics নয়। উন্নত police AI, map streaming ও district map detail, polished character/vehicle models, animation, আরও story chapters, audio, optimization ও Android build pipeline এখনও বাকি। Unity Editor-এ project খুলে scene generate এবং Play mode test না করা পর্যন্ত C# compile/runtime সঠিক হয়েছে বলে নিশ্চিত করা যাচ্ছে না।
+এটি একত্রিত প্রথম gameplay prototype, সম্পূর্ণ open-world release নয়। Buildings, aircraft, responders ও character এখন placeholder geometry; combat-ও শুধু practice-target melee prototype—সম্পূর্ণ combat/weapon system নয়। Aircraft flight এখন arcade prototype; বাস্তবসম্মত flight physics নয়। উন্নত police AI, map streaming ও district map detail, polished character/vehicle models, advanced animation, আরও story chapters, audio, optimization ও Android build pipeline এখনও বাকি। Unity Editor-এ project খুলে scene generate এবং Play mode test না করা পর্যন্ত C# compile/runtime সঠিক হয়েছে বলে নিশ্চিত করা যাচ্ছে না।
 
 120 FPS একটি target cap মাত্র; ফোনের GPU, display refresh rate, heat ও scene complexity অনুযায়ী প্রকৃত FPS কম-বেশি হবে.
