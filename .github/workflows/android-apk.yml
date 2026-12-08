@@ -1,4 +1,5 @@
 name: Build Xerath Native Android APK
+# Rebuild after persistent signing secrets were configured
 
 on:
   push:
