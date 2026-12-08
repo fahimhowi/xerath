@@ -8,15 +8,21 @@ public class PedestrianCrossingAgent : MonoBehaviour
     public float walkSpeed = 1.25f;
     public float waitAtSide = 1.5f;
     bool movingToB = true;
+    bool crossing;
     float waitTimer;
 
     void Update()
     {
-        if (!signal || !signal.PedestrianWalkAllowed) return;
+        if (!signal) return;
         if (waitTimer > 0f)
         {
             waitTimer -= Time.deltaTime;
             return;
+        }
+        if (!crossing)
+        {
+            if (!signal.PedestrianWalkAllowed) return;
+            crossing = true;
         }
         Vector3 destination = movingToB ? pointB : pointA;
         Vector3 flat = destination - transform.position;
@@ -24,6 +30,7 @@ public class PedestrianCrossingAgent : MonoBehaviour
         if (flat.magnitude <= 0.25f)
         {
             movingToB = !movingToB;
+            crossing = false;
             waitTimer = waitAtSide;
             return;
         }
