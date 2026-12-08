@@ -35,8 +35,8 @@ public class WorldGameplayUI : MonoBehaviour
         GUI.Box(map, showFullMap ? "XERATH WORLD MAP  •  TAP MAP BUTTON TO CLOSE" : "XERATH MAP");
         Color old = GUI.color;
         GUI.color = new Color(0.25f,0.28f,0.30f,0.9f);
-        GUI.DrawTexture(new Rect(map.x+8,map.y+size*0.48f,size-16,3), Texture2D.whiteTexture);
-        GUI.DrawTexture(new Rect(map.x+size*0.48f,map.y+20,3,size-28), Texture2D.whiteTexture);
+        GUI.DrawTexture(new Rect(map.x+8,map.y+map.height*0.50f,map.width-16,3), Texture2D.whiteTexture);
+        GUI.DrawTexture(new Rect(map.x+map.width*0.50f,map.y+20,3,map.height-28), Texture2D.whiteTexture);
         GUI.color = Color.yellow;
         DrawMapDot(map, new Vector3(72,0,-76), showFullMap ? 12f : 7f);
         GUI.color = Color.cyan;
