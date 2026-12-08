@@ -212,14 +212,20 @@ public static class XerathPrototypeBuilder
             var wander = pedestrian.AddComponent<NPCWander>();
             wander.radius = 9f;
             wander.speed = 1.1f + 0.15f*(i%3);
+            wander.player = player.transform;
+            wander.dayNight = dayNight;
             pedestrian.AddComponent<ProceduralCharacterAnimator>();
             var localNpc = pedestrian.AddComponent<PrototypeNPC>();
             localNpc.characterName = new string[] { "Mina", "Arif", "Nila", "Hasan", "Tania", "Rokon" }[i];
-            localNpc.dialogue = new string[] {
-                "Hello! Welcome to this part of Xerath.",
-                "The riverside is peaceful today. Have a look around!",
-                "You can explore the shops, roads and airport. There is plenty to discover."
+            string[][] npcLines = {
+                new string[] { "Hi! The downtown shops are just across the main road.", "Traffic gets busy around the central crossing.", "The city looks beautiful after sunset." },
+                new string[] { "I like walking beside the river.", "You can find a motor boat near the bridge.", "The village road leads towards the green outskirts." },
+                new string[] { "The airport is beyond the eastern district.", "Look for the runway and the passenger terminal.", "The coastal road is a nice place to explore." },
+                new string[] { "Have you visited the corner shop?", "You can earn coins by completing small tasks.", "Remember to save your progress." },
+                new string[] { "The coast is quiet in the morning.", "There is a fishing boat near the shore.", "Watch the weather while you travel." },
+                new string[] { "Welcome to Xerath!", "The city has five different districts to discover.", "Try talking to Rafi if you need a mission." }
             };
+            localNpc.dialogue = npcLines[i];
         }
 
 
@@ -246,7 +252,14 @@ public static class XerathPrototypeBuilder
         guide.name = "City Guide Rafi";
         guide.transform.position = new Vector3(-45,1.1f,35);
         guide.GetComponent<Renderer>().material = NewMaterial(new Color(0.12f,0.62f,0.42f));
-        guide.AddComponent<PrototypeNPC>();
+        var guideNpc = guide.AddComponent<PrototypeNPC>();
+        guideNpc.characterName = "Rafi";
+        guideNpc.dialogue = new string[] {
+            "Hey! I'm Rafi, your guide around Xerath City.",
+            "First, explore the city and meet the locals. The golden marker starts your first mission.",
+            "After you finish the first task, come back to me. I'll show you the way to the airport.",
+            "The river and coastline are worth exploring too. You can board a boat near the water."
+        };
         guide.AddComponent<ProceduralCharacterAnimator>();
 
         var finishMarker = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
