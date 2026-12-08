@@ -428,8 +428,13 @@ public static class XerathPrototypeBuilder
         weather.followTarget = player.transform;
         OfflineSave.LoadPlayer(player.transform);
 
-        EditorSceneManager.SaveScene(scene, "Assets/Scenes/XerathCityPrototype.unity");
-        Debug.Log("XERATH prototype scene created. Open Assets/Scenes/XerathCityPrototype.unity and press Play.");
+        const string scenePath = "Assets/Scenes/XerathCityPrototype.unity";
+        EditorSceneManager.SaveScene(scene, scenePath);
+        EditorBuildSettings.scenes = new[]
+        {
+            new EditorBuildSettingsScene(scenePath, true)
+        };
+        Debug.Log("XERATH prototype scene created and added to Build Settings: " + scenePath);
     }
 
 
