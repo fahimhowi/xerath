@@ -233,6 +233,7 @@ public static class XerathPrototypeBuilder
             wander.speed = 1.1f + 0.15f*(i%3);
             wander.player = player.transform;
             wander.dayNight = dayNight;
+            wander.weather = weather;
             pedestrian.AddComponent<ProceduralCharacterAnimator>();
             var localNpc = pedestrian.AddComponent<PrototypeNPC>();
             localNpc.characterName = new string[] { "Mina", "Arif", "Nila", "Hasan", "Tania", "Rokon" }[i];
