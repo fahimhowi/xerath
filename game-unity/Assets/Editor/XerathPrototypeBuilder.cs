@@ -84,6 +84,62 @@ public static class XerathPrototypeBuilder
         marker.transform.position = new Vector3(0,0.35f,24);
         marker.transform.localScale = new Vector3(2.2f,0.35f,2.2f);
         marker.GetComponent<Renderer>().material = NewMaterial(new Color(0.98f,0.72f,0.12f));
+        var missionStart = marker.AddComponent<WorldActionTarget>();
+        missionStart.actionType = WorldActionTarget.ActionType.StartMission;
+        missionStart.displayName = "START MISSION";
+
+        var guide = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+        guide.name = "City Guide Rafi";
+        guide.transform.position = new Vector3(-45,1.1f,35);
+        guide.GetComponent<Renderer>().material = NewMaterial(new Color(0.12f,0.62f,0.42f));
+        guide.AddComponent<PrototypeNPC>();
+
+        var finishMarker = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        finishMarker.name = "Guide Mission Finish";
+        finishMarker.transform.position = new Vector3(-48,0.25f,35);
+        finishMarker.transform.localScale = new Vector3(1.8f,0.25f,1.8f);
+        finishMarker.GetComponent<Renderer>().material = NewMaterial(new Color(0.20f,0.85f,0.45f));
+        var finishAction = finishMarker.AddComponent<WorldActionTarget>();
+        finishAction.actionType = WorldActionTarget.ActionType.FinishMission;
+        finishAction.displayName = "COMPLETE MISSION";
+
+        var shop = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        shop.name = "Xerath Corner Shop";
+        shop.transform.position = new Vector3(-8,1.5f,-8);
+        shop.transform.localScale = new Vector3(5,3,5);
+        shop.GetComponent<Renderer>().material = NewMaterial(new Color(0.78f,0.55f,0.18f));
+        var shopAction = shop.AddComponent<WorldActionTarget>();
+        shopAction.actionType = WorldActionTarget.ActionType.Shop;
+        shopAction.displayName = "COLLECT 10 COINS";
+        shopAction.shopReward = 10;
+
+        MakeCube("House Exterior", new Vector3(15,1.5f,-18), new Vector3(10,3,9), new Color(0.68f,0.62f,0.52f));
+        MakeCube("House Interior Floor", new Vector3(80,-0.05f,80), new Vector3(16,0.2f,14), new Color(0.56f,0.43f,0.31f));
+        MakeCube("Interior Back Wall", new Vector3(80,2.2f,87), new Vector3(16,4.5f,0.4f), new Color(0.78f,0.73f,0.62f));
+        MakeCube("Interior Left Wall", new Vector3(72,2.2f,80), new Vector3(0.4f,4.5f,14), new Color(0.78f,0.73f,0.62f));
+        MakeCube("Interior Right Wall", new Vector3(88,2.2f,80), new Vector3(0.4f,4.5f,14), new Color(0.78f,0.73f,0.62f));
+        var enterPoint = new GameObject("House Entry Point");
+        enterPoint.transform.position = new Vector3(80,1.1f,80);
+        var exitPoint = new GameObject("House Exit Point");
+        exitPoint.transform.position = new Vector3(15,1.1f,-12);
+        var houseDoor = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        houseDoor.name = "House Door";
+        houseDoor.transform.position = new Vector3(15,1.1f,-12);
+        houseDoor.transform.localScale = new Vector3(2,2.2f,0.25f);
+        houseDoor.GetComponent<Renderer>().material = NewMaterial(new Color(0.32f,0.18f,0.10f));
+        var enterAction = houseDoor.AddComponent<WorldActionTarget>();
+        enterAction.actionType = WorldActionTarget.ActionType.EnterInterior;
+        enterAction.displayName = "ENTER HOUSE";
+        enterAction.destination = enterPoint.transform;
+        var exitDoor = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        exitDoor.name = "Interior Exit";
+        exitDoor.transform.position = new Vector3(80,1.1f,74);
+        exitDoor.transform.localScale = new Vector3(2,2.2f,0.25f);
+        exitDoor.GetComponent<Renderer>().material = NewMaterial(new Color(0.32f,0.18f,0.10f));
+        var exitAction = exitDoor.AddComponent<WorldActionTarget>();
+        exitAction.actionType = WorldActionTarget.ActionType.ExitInterior;
+        exitAction.displayName = "EXIT HOUSE";
+        exitAction.destination = exitPoint.transform;
 
         var manager = new GameObject("XERATH Systems");
         manager.AddComponent<GraphicsSettingsManager>();
@@ -93,6 +149,8 @@ public static class XerathPrototypeBuilder
         controls.vehicle = car.transform;
         controls.vehicleDrive = vehicleDrive;
         controls.followCamera = follow;
+        var worldUI = manager.AddComponent<WorldGameplayUI>();
+        worldUI.player = player.transform;
         OfflineSave.LoadPlayer(player.transform);
 
         EditorSceneManager.SaveScene(scene, "Assets/Scenes/XerathCityPrototype.unity");
