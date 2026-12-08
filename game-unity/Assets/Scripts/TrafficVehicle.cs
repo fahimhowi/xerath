@@ -13,9 +13,14 @@ public class TrafficVehicle : MonoBehaviour
         Vector3 p = transform.position;
         p += (alongX ? Vector3.right : Vector3.forward) * speed * Time.deltaTime;
         float axis = alongX ? p.x : p.z;
-        if (axis > maxBound) axis = minBound;
-        if (alongX) p.x = axis; else p.z = axis;
-        if (alongX) p.z = laneOffset; else p.x = laneOffset;
+
+        if (speed >= 0f && axis > maxBound) axis = minBound;
+        else if (speed < 0f && axis < minBound) axis = maxBound;
+
+        if (alongX) p.x = axis;
+        else p.z = axis;
+        if (alongX) p.z = laneOffset;
+        else p.x = laneOffset;
         transform.position = p;
     }
 }
