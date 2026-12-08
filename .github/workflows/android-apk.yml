@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: xerath-native-apk
+  group: xerath-native-apk-frontend
   cancel-in-progress: true
 
 jobs:
