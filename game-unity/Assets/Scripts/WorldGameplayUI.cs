@@ -11,6 +11,7 @@ public class WorldGameplayUI : MonoBehaviour
 
     void Update()
     {
+        if (!player) { nearest = null; nearestNPC = null; return; }
         nearest = null;
         nearestNPC = null;
         float best = interactionRange;
