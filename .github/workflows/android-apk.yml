@@ -208,15 +208,20 @@ jobs:
           set -euo pipefail
           gradle --no-daemon assembleRelease
 
-      - name: Verify production APK signature
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Verify APK contents and signing
         working-directory: extracted/android-project
         shell: bash
         run: |
           set -euo pipefail
           APK="$(find app/build/outputs/apk/release -name '*.apk' -print -quit)"
           test -n "$APK"
+          unzip -t "$APK" >/dev/null
+          unzip -l "$APK" | grep -q 'assets/xerath/index.html'
+          unzip -p "$APK" classes.dex | strings | grep -q 'appassets.androidplatform.net'
+          unzip -p "$APK" classes.dex | strings | grep -q 'signInWithEmailAndPassword'
+          unzip -p "$APK" classes.dex | strings | grep -q 'sendEmailVerification'
           apksigner verify --verbose --print-certs "$APK"
+          echo "APK archive, bundled UI, Firebase email-auth methods, and APK signature verified."
 
       - name: Upload merged Firestore rules
         uses: actions/upload-artifact@v4
@@ -229,7 +234,7 @@ jobs:
       - name: Upload Xerath APK
         uses: actions/upload-artifact@v4
         with:
-          name: Xerath-Native-Android-APK
+          name: Xerath-Android-Release-Candidate
           path: extracted/android-project/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
           retention-days: 90
