@@ -106,12 +106,34 @@ jobs:
           python3 - <<'PY'
           import json
           import os
+          import subprocess
           from pathlib import Path
+
+          access_token = subprocess.check_output(
+              ["gcloud", "auth", "print-access-token"], text=True
+          ).strip()
+          import urllib.request
+          database_url = (
+              "https://firestore.googleapis.com/v1/projects/"
+              + os.environ["FIREBASE_PROJECT_ID"]
+              + "/databases/"
+              + os.environ["FIRESTORE_DATABASE_ID"]
+          )
+          request = urllib.request.Request(
+              database_url,
+              headers={"Authorization": "Bearer " + access_token}
+          )
+          with urllib.request.urlopen(request) as response:
+              database = json.load(response)
+          location = database.get("locationId")
+          if not location:
+              raise SystemExit("Could not determine the named Firestore database location.")
 
           config = {
               "firestore": [
                   {
                       "database": os.environ["FIRESTORE_DATABASE_ID"],
+                      "location": location,
                       "rules": "firestore.xerath.rules"
                   }
               ]
@@ -128,6 +150,6 @@ jobs:
         run: |
           set -euo pipefail
           firebase deploy \
-            --only "firestore:${FIRESTORE_DATABASE_ID}" \
+            --only "firestore:${FIRESTORE_DATABASE_ID}:rules" \
             --project "${FIREBASE_PROJECT_ID}" \
             --non-interactive
