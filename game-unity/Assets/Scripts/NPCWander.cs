@@ -6,6 +6,9 @@ public class NPCWander : MonoBehaviour
     public float speed = 1.4f;
     public float pauseMin = 1f;
     public float pauseMax = 3.5f;
+    public float noticeDistance = 4.5f;
+    public Transform player;
+    public DayNightCycle dayNight;
 
     Vector3 centre;
     Vector3 destination;
@@ -19,6 +22,26 @@ public class NPCWander : MonoBehaviour
 
     void Update()
     {
+        if (dayNight)
+        {
+            float t = dayNight.timeOfDay;
+            bool night = t >= 0.82f || t <= 0.18f;
+            if (night) { pauseUntil = Mathf.Max(pauseUntil, Time.time + 0.5f); return; }
+        }
+
+        if (player)
+        {
+            Vector3 toPlayer = player.position - transform.position;
+            toPlayer.y = 0f;
+            if (toPlayer.magnitude <= noticeDistance && toPlayer.sqrMagnitude > 0.01f)
+            {
+                Quaternion look = Quaternion.LookRotation(toPlayer.normalized);
+                transform.rotation = Quaternion.Slerp(transform.rotation, look, 5f * Time.deltaTime);
+                pauseUntil = Mathf.Max(pauseUntil, Time.time + 0.2f);
+                return;
+            }
+        }
+
         if (Time.time < pauseUntil) return;
         Vector3 flat = destination - transform.position;
         flat.y = 0f;
