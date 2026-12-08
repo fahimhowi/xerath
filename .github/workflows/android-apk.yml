@@ -27,6 +27,9 @@ jobs:
       ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
       ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
     steps:
+      - name: Checkout repository files
+        uses: actions/checkout@v4
+
       - name: Download original Xerath project
         shell: bash
         run: |
@@ -149,6 +152,8 @@ jobs:
           if 'androidx.webkit:webkit' not in s:
               nl = chr(10)
               s = s.replace('dependencies {', 'dependencies {' + nl + '    implementation("androidx.webkit:webkit:1.12.1")', 1)
+          if 'com.google.android.gms:play-services-auth' not in s:
+              s = s.replace('dependencies {', 'dependencies {\\n    implementation("com.google.android.gms:play-services-auth:21.3.0")', 1)
           p.write_text(s, encoding="utf-8")
           manifest = Path("extracted/android-project/app/src/main/AndroidManifest.xml")
           m = manifest.read_text(encoding="utf-8")
