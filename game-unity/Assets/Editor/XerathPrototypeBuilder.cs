@@ -178,7 +178,7 @@ public static class XerathPrototypeBuilder
         }
 
 
-        var marker = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        // Non-graphic practice yard targets for the melee tutorial.\n        for (int i=0;i<3;i++)\n        {\n            var dummy = GameObject.CreatePrimitive(PrimitiveType.Capsule);\n            dummy.name = "Practice Dummy " + (i+1);\n            dummy.transform.position = new Vector3(-72f + i*5f,1.1f,28f);\n            dummy.GetComponent<Renderer>().material = NewMaterial(new Color(0.72f,0.42f,0.18f));\n            dummy.AddComponent<CombatTarget>();\n        }\n\n        var marker = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
         marker.name = "First Mission Marker";
         marker.transform.position = new Vector3(0,0.35f,24);
         marker.transform.localScale = new Vector3(2.2f,0.35f,2.2f);
@@ -262,7 +262,10 @@ public static class XerathPrototypeBuilder
         var wanted = manager.AddComponent<WantedSystem>();
         wanted.player = player.transform;
         manager.AddComponent<LifeSystem>();
+        var combat = manager.AddComponent<CombatSystem>();
+        combat.player = player.transform;
         var controls = manager.AddComponent<MobileTouchUI>();
+        controls.combat = combat;
         controls.hero = motor;
         controls.rope = grapple;
         controls.vehicle = car.transform;
