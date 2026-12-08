@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "927842523180-71p7itltgob0hd81phfsks0vdnu7um6m.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.xerath.keyboard",
+            "certificate_hash": "ad6d9e9aa6b9ed8de8e3c7352b72bfcd92a12469"
+          }
+        },
+        {
           "client_id": "927842523180-bopnt9q8ek1oj3c96vvbffcs4mfh70hb.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
