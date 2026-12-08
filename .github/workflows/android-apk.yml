@@ -154,6 +154,17 @@ jobs:
         with:
           gradle-version: '8.7'
 
+      - name: Set up Android SDK Build Tools
+        uses: android-actions/setup-android@v3
+
+      - name: Install apksigner
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdkmanager --install "build-tools;35.0.0"
+          echo "$ANDROID_HOME/build-tools/35.0.0" >> "$GITHUB_PATH"
+          test -x "$ANDROID_HOME/build-tools/35.0.0/apksigner"
+
       - name: Configure Android signing
         shell: bash
         working-directory: extracted
