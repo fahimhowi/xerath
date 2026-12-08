@@ -7,7 +7,7 @@ on:
     paths:
       - 'XERATH-GitHub-Ready.zip'
       - 'native/**'
-      - 'google-services (1).json'
+      - 'google-services.json'
       - '.github/workflows/android-apk.yml'
   workflow_dispatch:
 
@@ -193,12 +193,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          CONFIG="google-services (1).json"
+          CONFIG="google-services.json"
           test -s "$CONFIG" || { echo "Firebase Android config file is missing"; exit 1; }
           python3 - <<'PY'
           import json
           from pathlib import Path
-          config = json.loads(Path("google-services (1).json").read_text(encoding="utf-8"))
+          config = json.loads(Path("google-services.json").read_text(encoding="utf-8"))
           clients = config.get("client", [])
           package_names = [
               c.get("client_info", {}).get("android_client_info", {}).get("package_name")
@@ -209,7 +209,7 @@ jobs:
           target = Path("extracted/android-project/app")
           target.mkdir(parents=True, exist_ok=True)
           (target / "google-services.json").write_text(
-              Path("google-services (1).json").read_text(encoding="utf-8"),
+              Path("google-services.json").read_text(encoding="utf-8"),
               encoding="utf-8"
           )
           gradle = target / "build.gradle.kts"
