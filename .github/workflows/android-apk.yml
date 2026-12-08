@@ -47,7 +47,8 @@ jobs:
           p = Path("vite.config.ts")
           s = p.read_text(encoding="utf-8")
           if "base: process.env.XERATH_ANDROID_BUILD" not in s:
-              s = s.replace("return {\\n    plugins:", "return {\\n    base: process.env.XERATH_ANDROID_BUILD === '1' ? './' : '/',\\n    plugins:")
+              nl = chr(10)
+              s = s.replace("return {" + nl + "    plugins:", "return {" + nl + "    base: process.env.XERATH_ANDROID_BUILD === '1' ? './' : '/',"+ nl + "    plugins:")
           s = s.replace("process.env.NODE_ENV === 'production' ? VitePWA(", "process.env.NODE_ENV === 'production' && process.env.XERATH_ANDROID_BUILD !== '1' ? VitePWA(")
           p.write_text(s, encoding="utf-8")
           PY
