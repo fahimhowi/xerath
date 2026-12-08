@@ -3,6 +3,7 @@ name: Build Xerath Native Android APK
 on:
   push:
     branches: [main]
+    tags: ['v*']
     paths:
       - 'XERATH-GitHub-Ready.zip'
       - 'native/**'
@@ -19,6 +20,11 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
     steps:
       - name: Download original Xerath project
         shell: bash
@@ -148,14 +154,44 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Apply CI signing (debug key; replace before public release)
+      - name: Configure Android signing
         shell: bash
         working-directory: extracted
         run: |
           set -euo pipefail
           mkdir -p "$HOME/.android"
-          cp debug.keystore "$HOME/.android/debug.keystore"
-          python3 - <<'PY'
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            test -n "$ANDROID_KEYSTORE_BASE64" || { echo "Missing ANDROID_KEYSTORE_BASE64 repository secret"; exit 1; }
+            test -n "$ANDROID_KEYSTORE_PASSWORD" || { echo "Missing ANDROID_KEYSTORE_PASSWORD repository secret"; exit 1; }
+            test -n "$ANDROID_KEY_ALIAS" || { echo "Missing ANDROID_KEY_ALIAS repository secret"; exit 1; }
+            test -n "$ANDROID_KEY_PASSWORD" || { echo "Missing ANDROID_KEY_PASSWORD repository secret"; exit 1; }
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$GITHUB_WORKSPACE/xerath-release.jks"
+            test -s "$GITHUB_WORKSPACE/xerath-release.jks"
+            echo "ANDROID_KEYSTORE_PATH=$GITHUB_WORKSPACE/xerath-release.jks" >> "$GITHUB_ENV"
+            python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android-project/app/build.gradle.kts")
+          s = p.read_text(encoding="utf-8")
+          block = '''signingConfigs {
+                  create("xerathRelease") {
+                      storeFile = file(System.getenv("ANDROID_KEYSTORE_PATH"))
+                      storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                      keyAlias = System.getenv("ANDROID_KEY_ALIAS")
+                      keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+                  }
+              }
+          '''
+          if "create(\"xerathRelease\")" not in s:
+              s = s.replace("android {", "android {\n    " + block, 1)
+          s = s.replace('signingConfig = signingConfigs.getByName("debug")',
+                        'signingConfig = signingConfigs.getByName("xerathRelease")')
+          if 'signingConfig = signingConfigs.getByName("xerathRelease")' not in s:
+              s = s.replace("release {", 'release {\n            signingConfig = signingConfigs.getByName("xerathRelease")', 1)
+          p.write_text(s, encoding="utf-8")
+          PY
+          else
+            cp debug.keystore "$HOME/.android/debug.keystore"
+            python3 - <<'PY'
           from pathlib import Path
           p = Path("android-project/app/build.gradle.kts")
           s = p.read_text(encoding="utf-8")
@@ -163,13 +199,24 @@ jobs:
               s = s.replace("release {", 'release {\n            signingConfig = signingConfigs.getByName("debug")', 1)
           p.write_text(s, encoding="utf-8")
           PY
+          fi
 
-      - name: Build protected release APK
+      - name: Build release APK
         working-directory: extracted/android-project
         shell: bash
         run: |
           set -euo pipefail
           gradle --no-daemon assembleRelease
+
+      - name: Verify production APK signature
+        if: startsWith(github.ref, 'refs/tags/v')
+        working-directory: extracted/android-project
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="$(find app/build/outputs/apk/release -name '*.apk' -print -quit)"
+          test -n "$APK"
+          apksigner verify --verbose --print-certs "$APK"
 
       - name: Upload merged Firestore rules
         uses: actions/upload-artifact@v4
