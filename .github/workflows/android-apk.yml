@@ -52,6 +52,12 @@ jobs:
           echo "=== FRONTEND AUTH ENTRY POINT AUDIT ==="
           grep -RniE "signInWithPopup|signInWithRedirect|GoogleAuthProvider|signInWithGoogle|onAuthStateChanged|createUserWithEmailAndPassword|signInWithEmailAndPassword" extracted --exclude-dir=node_modules --exclude='*.map' --exclude='*.lock' | head -200 || true
           echo "=== END FRONTEND AUTH AUDIT ==="
+          echo "=== GOOGLE AUTH HOOK CONTEXT ==="
+          sed -n '1,45p' extracted/src/hooks/useAuthAndSubscription.ts
+          sed -n '910,970p' extracted/src/hooks/useAuthAndSubscription.ts
+          echo "=== LOGIN UI REFERENCES ==="
+          grep -RniE "loginWithGoogle|signInWithGoogle|handleGoogle|googleLogin|Continue with Google|Google" extracted/src --include='*.tsx' --include='*.ts' | head -160 || true
+          echo "=== END GOOGLE AUTH CONTEXT ==="
 
       - name: Build complete Xerath frontend for offline APK packaging
         uses: actions/setup-node@v4
