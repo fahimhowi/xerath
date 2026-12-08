@@ -46,6 +46,22 @@
           }
         },
         {
+          "client_id": "927842523180-lt2dvfrthahfbmkbbrv6sfid7r8brdcj.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.xerath.keyboard",
+            "certificate_hash": "e1dd9d5a6ecd3b7f27a414708d243da9b3cc1a08"
+          }
+        },
+        {
+          "client_id": "927842523180-q4pths6leu3c14eo79cb9vmotjqqg3k1.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.xerath.keyboard",
+            "certificate_hash": "dfe47f4b5e3aed3ddc6b7f5e1a6a380e848c961f"
+          }
+        },
+        {
           "client_id": "927842523180-s5135s924au8ddhluoqm18vimr1k8rtq.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
