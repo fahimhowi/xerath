@@ -1,35 +1,24 @@
-# XERATH: ROPE NINJA HERO — Unity Android Prototype
+# XERATH — Unity Android Game
 
-এটি XERATH repository-র আলাদা `game/rope-ninja-hero` branch-এ রাখা Unity prototype। মূল `main` branch পরিবর্তন করা হয়নি।
+এই ফোল্ডারটি XERATH-এর আলাদা Unity game project। মূল অ্যাপের Firebase/native ফাইল এখানে পরিবর্তন করা হয় না।
 
-## লক্ষ্য
-- Offline single-player 3D open-world prototype
-- Third-person hero movement ও jump
-- Rope grapple / tether
-- Day-night cycle
-- 30/45/60/90/120 FPS cap setting
-- Mobile joystick ও touch buttons
-- Local save (PlayerPrefs)
+## বর্তমান অবস্থা
+- Unity 2022.3 LTS project structure
+- প্রথম শহরের prototype scene তৈরির Editor builder
+- Third-person player movement ও follow camera
+- Rope grapple, jump, mobile touch buttons
+- Starter car ও mission marker
+- Offline player position/coin save
+- FPS cap ও graphics quality manager
 
-## Unity setup
-Unity 2022.3 LTS বা পরবর্তী LTS দিয়ে 3D project তৈরি করে এই folder-এর `Assets` folder project-এ কপি করো। Android Build Support (SDK, NDK, OpenJDK) প্রয়োজন।
+## প্রথম Scene তৈরি
+Unity Editor-এ project খুলে:
+1. Assets/Scenes folder তৈরি করুন (না থাকলে)।
+2. Menu থেকে XERATH > Build First Playable City Scene চাপুন।
+3. Assets/Scenes/XerathCityPrototype.unity খুলে Play চাপুন।
 
-## Scene setup (প্রাথমিক)
-1. Capsule-কে Player নাম দিয়ে Tag = Player সেট করো।
-2. Player-এ Rigidbody ও CapsuleCollider যোগ করো; Rigidbody-তে Use Gravity চালু এবং Is Kinematic বন্ধ রাখো।
-3. Player-এ HeroMotor ও RopeGrapple যোগ করো।
-4. Main Camera-তে FollowCamera যোগ করে Target = Player দাও।
-5. RopeGrapple-এ Main Camera ও LineRenderer assign করো।
-6. City blocks/buildings-এ Collider থাকতে হবে।
-7. Directional Light-এ DayNightCycle যোগ করে Sun assign করো।
-8. UI joystick-এ TouchJoystick, Jump/Grapple buttons-এ MobileActionButton যুক্ত করো।
-9. Settings UI থেকে GraphicsSettingsManager-এর FPS/quality methods কল করো।
+## Android build
+Unity Editor থেকে Android Build Support, SDK/NDK এবং OpenJDK install করে Android platform-এ switch করতে হবে। APK build Unity Editor/Unity build runner ছাড়া সম্পন্ন হয় না। এই repository-তে থাকা পুরোনো native APK workflow Unity project build করে না; সেটি মূল main app source থেকে আলাদা কাজ করে।
 
-## FPS note
-120 FPS হলো target frame-rate cap; এটি বাস্তব 120 FPS নিশ্চিত করে না। Display refresh rate, GPU/CPU, thermal limits এবং scene load অনুযায়ী FPS নির্ভর করবে।
-
-## Offline note
-এই prototype gameplay scripts নেটওয়ার্ক ব্যবহার করে না। Local progress PlayerPrefs-এ থাকে। Login, cloud sync, ads ও multiplayer নেই।
-
-## বর্তমান সীমাবদ্ধতা
-এটি source prototype, finished game বা APK নয়। 3D art, character animations, vehicles, missions, sound, polished UI, optimization এবং device testing পরবর্তী কাজ।
+## সতর্কতা
+120 FPS একটি target cap মাত্র; ফোনের GPU, display refresh rate, heat ও scene complexity অনুযায়ী প্রকৃত FPS কম-বেশি হবে। প্রথম prototype-এ primitive placeholder assets আছে; পরবর্তী ধাপে proper 3D models, animations, interiors, missions, NPCs, vehicles ও world streaming যোগ হবে।
