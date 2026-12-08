@@ -321,11 +321,11 @@ jobs:
               }
           '''
           if 'create("xerathRelease")' not in s:
-              s = s.replace("android {", "android {\\n    " + block, 1)
+              s = s.replace("android {", "android {\n    " + block, 1)
           s = s.replace('signingConfig = signingConfigs.getByName("debug")',
                         'signingConfig = signingConfigs.getByName("xerathRelease")')
           if 'signingConfig = signingConfigs.getByName("xerathRelease")' not in s:
-              s = s.replace("release {", 'release {\\n            signingConfig = signingConfigs.getByName("xerathRelease")', 1)
+              s = s.replace("release {", 'release {\n            signingConfig = signingConfigs.getByName("xerathRelease")', 1)
           p.write_text(s, encoding="utf-8")
           PY
           elif [[ "$GITHUB_REF" == refs/tags/v* ]]; then
@@ -339,7 +339,7 @@ jobs:
           p = Path("android-project/app/build.gradle.kts")
           s = p.read_text(encoding="utf-8")
           if 'signingConfig = signingConfigs.getByName("debug")' not in s:
-              s = s.replace("release {", 'release {\\n            signingConfig = signingConfigs.getByName("debug")', 1)
+              s = s.replace("release {", 'release {\n            signingConfig = signingConfigs.getByName("debug")', 1)
           p.write_text(s, encoding="utf-8")
           PY
           fi
