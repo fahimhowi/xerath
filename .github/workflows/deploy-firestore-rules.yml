@@ -20,11 +20,9 @@ jobs:
       FIRESTORE_DATABASE_ID: ai-studio-xerathkeyboard-0d597f04-8adc-419b-81c9-4fd54ed06dd2
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
-          # Checkout the branch selected in the workflow_dispatch UI.
-          # Avoid fetching the synthetic dispatch SHA directly, which can fail
-          # with "couldn't find remote ref" on some GitHub runner fetches.
+          # actions/checkout v7 supports SHA-256 object-format repositories.
           ref: ${{ github.ref }}
           fetch-depth: 1
 
