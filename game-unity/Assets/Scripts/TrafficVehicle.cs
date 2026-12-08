@@ -8,9 +8,12 @@ public class TrafficVehicle : MonoBehaviour
     public float maxBound = 92f;
     public float laneOffset = 0f;
     Transform[] wheels;
+    public CityWeatherCycle weather;
+    float baseSpeed;
 
     void Start()
     {
+        baseSpeed = speed;
         wheels = new Transform[4];
         Material rubber = MakeMaterial(new Color(0.045f,0.05f,0.06f));
         int index = 0;
@@ -55,18 +58,20 @@ public class TrafficVehicle : MonoBehaviour
 
     void Update()
     {
+        float weatherFactor = weather && weather.IsRaining ? 0.68f : (weather && weather.IsCloudy ? 0.90f : 1f);
+        float currentSpeed = baseSpeed * weatherFactor;
         Vector3 p = transform.position;
-        p += (alongX ? Vector3.right : Vector3.forward) * speed * Time.deltaTime;
+        p += (alongX ? Vector3.right : Vector3.forward) * currentSpeed * Time.deltaTime;
         float axis = alongX ? p.x : p.z;
-        if (speed >= 0f && axis > maxBound) axis = minBound;
-        else if (speed < 0f && axis < minBound) axis = maxBound;
+        if (currentSpeed >= 0f && axis > maxBound) axis = minBound;
+        else if (currentSpeed < 0f && axis < minBound) axis = maxBound;
         if (alongX) p.x = axis;
         else p.z = axis;
         if (alongX) p.z = laneOffset;
         else p.x = laneOffset;
         transform.position = p;
 
-        float wheelTurn = speed * 90f * Time.deltaTime;
+        float wheelTurn = currentSpeed * 90f * Time.deltaTime;
         if (wheels != null)
             foreach (Transform wheel in wheels)
                 if (wheel) wheel.Rotate(Vector3.up,wheelTurn,Space.Self);
