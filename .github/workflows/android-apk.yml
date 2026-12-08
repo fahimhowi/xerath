@@ -49,6 +49,9 @@ jobs:
           mkdir extracted
           unzip -q XERATH-GitHub-Ready.zip -d extracted
           test -d extracted/android-project/app/src/main
+          echo "=== FRONTEND AUTH ENTRY POINT AUDIT ==="
+          grep -RniE "signInWithPopup|signInWithRedirect|GoogleAuthProvider|signInWithGoogle|onAuthStateChanged|createUserWithEmailAndPassword|signInWithEmailAndPassword" extracted --exclude-dir=node_modules --exclude='*.map' --exclude='*.lock' | head -200 || true
+          echo "=== END FRONTEND AUTH AUDIT ==="
 
       - name: Build complete Xerath frontend for offline APK packaging
         uses: actions/setup-node@v4
