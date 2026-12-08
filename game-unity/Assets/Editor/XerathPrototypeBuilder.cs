@@ -75,6 +75,8 @@ public static class XerathPrototypeBuilder
         grapple.aimCamera = camera;
 
         var car = MakeCube("Starter Car", new Vector3(7,0.9f,-8), new Vector3(2.2f,1.1f,4.2f), new Color(0.72f,0.12f,0.10f));
+        car.AddComponent<Rigidbody>();
+        var vehicleDrive = car.AddComponent<PrototypeVehicle>();
         MakeCube("Car Roof", new Vector3(7,1.65f,-8.1f), new Vector3(1.65f,0.55f,2.0f), new Color(0.18f,0.22f,0.26f));
 
         var marker = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
@@ -89,6 +91,8 @@ public static class XerathPrototypeBuilder
         controls.hero = motor;
         controls.rope = grapple;
         controls.vehicle = car.transform;
+        controls.vehicleDrive = vehicleDrive;
+        controls.followCamera = follow;
         OfflineSave.LoadPlayer(player.transform);
 
         EditorSceneManager.SaveScene(scene, "Assets/Scenes/XerathCityPrototype.unity");
