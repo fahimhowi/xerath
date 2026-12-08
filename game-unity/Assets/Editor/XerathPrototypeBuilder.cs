@@ -276,6 +276,11 @@ public static class XerathPrototypeBuilder
         combat.player = player.transform;
         var controls = manager.AddComponent<MobileTouchUI>();
         controls.combat = combat;
+        var aircraftController = manager.AddComponent<ArcadeAircraftController>();
+        aircraftController.player = player.transform;
+        aircraftController.hero = motor;
+        aircraftController.followCamera = follow;
+        controls.aircraftController = aircraftController;
         controls.hero = motor;
         controls.rope = grapple;
         controls.vehicle = car.transform;
