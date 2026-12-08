@@ -1,0 +1,58 @@
+using UnityEngine;
+
+public class WorldGameplayUI : MonoBehaviour
+{
+    public Transform player;
+    public float interactionRange = 4.5f;
+    WorldActionTarget nearest;
+    PrototypeNPC nearestNPC;
+    bool showDialogue;
+
+    void Update()
+    {
+        nearest = null;
+        nearestNPC = null;
+        float best = interactionRange;
+        foreach (var target in FindObjectsOfType<WorldActionTarget>())
+        {
+            float d = Vector3.Distance(player.position, target.transform.position);
+            if (d < best) { best = d; nearest = target; nearestNPC = null; }
+        }
+        foreach (var npc in FindObjectsOfType<PrototypeNPC>())
+        {
+            float d = Vector3.Distance(player.position, npc.transform.position);
+            if (d < best) { best = d; nearestNPC = npc; nearest = null; }
+        }
+    }
+
+    void OnGUI()
+    {
+        float scale = Mathf.Clamp(Screen.width / 390f, 0.8f, 1.5f);
+        GUIStyle style = new GUIStyle(GUI.skin.button) { fontSize = Mathf.RoundToInt(16 * scale), fontStyle = FontStyle.Bold };
+        GUIStyle label = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(15 * scale), fontStyle = FontStyle.Bold };
+        float x = Screen.width - 150 * scale;
+        float y = Screen.height - 190 * scale;
+
+        bool active = PlayerPrefs.GetInt("xerath_mission_active", 0) == 1;
+        bool done = PlayerPrefs.GetInt("xerath_mission_done", 0) == 1;
+        string objective = active ? "Mission: Meet the city guide" : (done ? "Mission complete! +100 coins" : "Mission: Find the golden marker");
+        GUI.Label(new Rect(12, 70 * scale, Screen.width - 24, 30 * scale), objective, label);
+
+        if (nearest && GUI.Button(new Rect(x, y, 138 * scale, 52 * scale), nearest.displayName, style))
+        {
+            nearest.Activate(player);
+            showDialogue = false;
+        }
+        if (nearestNPC && GUI.Button(new Rect(x, y, 138 * scale, 52 * scale), "TALK", style))
+        {
+            showDialogue = true;
+        }
+        if (showDialogue && nearestNPC)
+        {
+            GUI.Box(new Rect(12, Screen.height - 120 * scale, Screen.width - 24, 95 * scale), nearestNPC.characterName + ": " + nearestNPC.CurrentLine);
+            if (GUI.Button(new Rect(Screen.width - 112 * scale, Screen.height - 58 * scale, 90 * scale, 36 * scale), "NEXT", style))
+                nearestNPC.NextLine();
+        }
+        else showDialogue = false;
+    }
+}
