@@ -16,6 +16,7 @@ public class WorldActionTarget : MonoBehaviour
             case ActionType.StartMission:
                 PlayerPrefs.SetInt("xerath_mission_active", 1);
                 PlayerPrefs.SetInt("xerath_mission_done", 0);
+                PlayerPrefs.SetInt("xerath_guide_met", 0);
                 PlayerPrefs.Save();
                 break;
             case ActionType.FinishMission:
