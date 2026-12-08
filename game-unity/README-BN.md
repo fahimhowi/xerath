@@ -55,3 +55,11 @@ Unity Editor থেকে Android Build Support, SDK/NDK এবং OpenJDK insta
 - NPC কাছাকাছি player-কে লক্ষ্য করে থামে ও player-এর দিকে ঘোরে; রাতের সময় হাঁটা বন্ধ রেখে বিশ্রাম নেয়
 - Rafi-র dialogue আলাদা; প্রথম mission-এর guide condition পূরণ করতে Rafi-র সঙ্গেই কথা বলতে হবে, অন্য NPC নয়
 - Boat, water ও NPC systems এখনো Unity Editor-এ scene generate করে gameplay test করা হয়নি।
+
+
+## River Parcel Side Mission
+- Riverside pickup marker-এ গিয়ে ACCEPT RIVER DELIVERY চাপলে side mission শুরু হবে।
+- এরপর corner shop district-এর green drop-off marker-এ গিয়ে DELIVER RIVER PARCEL চাপলে mission complete হবে।
+- সফল delivery-তে একবার 75 coins পাওয়া যায়; mission progress PlayerPrefs-এ রাখা হয়।
+- Side mission active থাকলে objective text ও minimap marker pickup/drop-off location দেখায়।
+- এই side mission Unity Editor-এ scene generate করে Play Mode-এ পরীক্ষা করা বাকি।
