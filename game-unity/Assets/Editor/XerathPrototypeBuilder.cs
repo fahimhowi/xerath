@@ -211,6 +211,13 @@ public static class XerathPrototypeBuilder
         MakeCube("City Bus", new Vector3(-55,1.35f,5), new Vector3(3.1f,2.6f,8.5f), new Color(0.72f,0.58f,0.16f));
         MakeCube("Delivery Truck", new Vector3(56,1.35f,12), new Vector3(2.8f,2.6f,7.0f), new Color(0.48f,0.56f,0.62f));
 
+        // Central traffic signal: horizontal and vertical road phases alternate.
+        var trafficSignal = new GameObject("Downtown Traffic Signal Controller");
+        trafficSignal.transform.position = new Vector3(0f,0f,0f);
+        trafficSignal.AddComponent<CityTrafficSignal>();
+        MakeTrafficSignalPole("North Traffic Signal", new Vector3(-9f,0f, -9f), trafficSignal.transform, true);
+        MakeTrafficSignalPole("South Traffic Signal", new Vector3(9f,0f, 9f), trafficSignal.transform, false);
+
         // Moving traffic on the paved city roads
         for (int i=0;i<4;i++)
             MakeTrafficCar("City Traffic East " + i, new Vector3(-88f+i*42f,0.75f,-4.2f), true, 5.2f+i*0.35f, -92f, 92f, -4.2f, new Color(0.16f+0.12f*i,0.24f,0.62f-0.08f*i));
@@ -222,7 +229,10 @@ public static class XerathPrototypeBuilder
             MakeTrafficCar("Main Road Traffic Reverse " + i, new Vector3(-4.2f,0.75f,88f-i*72f), false, -4.2f-i*0.3f, -102f, 102f, -4.2f, new Color(0.22f,0.48f,0.32f));
 
         foreach (var trafficCar in FindObjectsOfType<TrafficVehicle>())
+        {
             trafficCar.weather = weather;
+            trafficCar.signal = trafficSignal.GetComponent<CityTrafficSignal>();
+        }
 
         // Pedestrians walking around sidewalks and neighbourhood blocks
         Vector3[] pedestrianSpawns = {
@@ -521,6 +531,32 @@ public static class XerathPrototypeBuilder
         trigger.size = size;
         var district = zone.AddComponent<DistrictZone>();
         district.districtName = name;
+    }
+
+    static void MakeTrafficSignalPole(string name, Vector3 position, Transform controller, bool horizontal)
+    {
+        var pole = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        pole.name = name+" Pole";
+        pole.transform.position = position + new Vector3(0f,2.2f,0f);
+        pole.transform.localScale = new Vector3(0.16f,2.2f,0.16f);
+        pole.GetComponent<Renderer>().material = NewMaterial(new Color(0.18f,0.19f,0.20f));
+        var housing = MakeCube(name+" Housing", position+new Vector3(0f,4.3f,0f), new Vector3(0.62f,1.55f,0.48f), new Color(0.08f,0.09f,0.10f));
+        housing.transform.SetParent(controller,true);
+        var lamp = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        lamp.name = horizontal ? "Horizontal Green Lamp" : "Vertical Green Lamp";
+        lamp.transform.position = position+new Vector3(0f,4.65f,0.27f);
+        lamp.transform.localScale = Vector3.one*0.32f;
+        lamp.GetComponent<Renderer>().material = NewMaterial(new Color(0.12f,1f,0.20f));
+        lamp.transform.SetParent(controller,true);
+        var red = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        red.name = name+" Red Lamp";
+        red.transform.position = position+new Vector3(0f,4.0f,0.27f);
+        red.transform.localScale = Vector3.one*0.32f;
+        red.GetComponent<Renderer>().material = NewMaterial(new Color(0.55f,0.04f,0.03f));
+        red.transform.SetParent(controller,true);
+        foreach (var col in housing.GetComponentsInChildren<Collider>()) col.enabled = false;
+        foreach (var col in lamp.GetComponentsInChildren<Collider>()) col.enabled = false;
+        foreach (var col in red.GetComponentsInChildren<Collider>()) col.enabled = false;
     }
 
     static void MakeTrafficCar(string name, Vector3 position, bool alongX, float speed,
