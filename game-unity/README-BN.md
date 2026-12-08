@@ -13,12 +13,12 @@
 - Corner shop interaction ও offline coin counter
 - Enter/exit করা যায় এমন ছোট house interior
 - Day/night cycle এবং clear/cloudy/rain weather cycle
-- সমুদ্র উপকূল, বালুকাময় সৈকত, নদী, নদীর পাড় ও ব্রিজ
+- সমুদ্র উপকূল, বালুকাময় সৈকত, নদী, নদীর পাড়, ব্রিজ এবং দ্বীপের চারপাশে পাথুরে পাহাড় ও তুষারঢাকা চূড়া
 - পাকা শহুরে রাস্তা, কাঁচা গ্রামের রাস্তা, roadside trees ও palm trees
 - City building facade: window rows, roof edges; রাস্তার street lights, public benches ও riverside seating
 - উন্নত পরিবেশ props: shop awning/sign/display windows, বাড়ির roof/windows, ঘরের bed/table furniture
 - Parked vehicle variety: taxi, pickup, airport service van, city bus ও delivery truck
-- বিভিন্ন রঙের parked cars, looping city traffic এবং হাঁটাচলা করা pedestrian NPC
+- বিভিন্ন রঙের parked cars, looping city traffic, কেন্দ্রীয় মোড়ে পালাক্রমে বদলানো traffic signal এবং হাঁটাচলা করা pedestrian NPC
 - Downtown, Riverside, Village Outskirts ও Coastal Highway district detection
 - Rafi-র সঙ্গে কথা বলার পরেই mission finish এবং একবারের shop reward
 - Life prototype: energy, hunger, খাবার, বিশ্রাম ও ছোট job income; cash/needs PlayerPrefs-এ সংরক্ষণ
@@ -86,3 +86,10 @@ Unity Editor থেকে Android Build Support, SDK/NDK এবং OpenJDK insta
 - দিনের আলো কমে নির্ধারিত সীমার নিচে নামলে বাতি জ্বলে; ভোর/দিনের আলো বাড়লে আবার নিভে যায়।
 - প্রতিটি street lamp-এর আলো আলাদাভাবে নিয়ন্ত্রিত হয়।
 - Unity Editor-এর Play Mode-এ আলো জ্বলা-নেভা পরীক্ষা করা বাকি।
+
+
+## Mountain ranges ও traffic signals
+- দ্বীপের উত্তর, পূর্ব, পশ্চিম ও দক্ষিণ উপকূলঘেঁষে layered rocky mountain range এবং হালকা snow-cap peak যোগ হয়েছে।
+- Downtown-এর central intersection-এ horizontal/vertical traffic phase পালাক্রমে বদলায়।
+- সংশ্লিষ্ট signal red হলে intersection-এর কাছে traffic car থামে; green হলে আবার চলতে পারে।
+- পাহাড় ও traffic signal Unity Editor-এ scene generate করে Play Mode-এ পরীক্ষা করা বাকি।
