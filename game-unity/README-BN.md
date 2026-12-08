@@ -2,23 +2,29 @@
 
 এই ফোল্ডারটি XERATH-এর আলাদা Unity game project। মূল অ্যাপের Firebase/native ফাইল এখানে পরিবর্তন করা হয় না।
 
-## বর্তমান অবস্থা
+## Prototype systems
 - Unity 2022.3 LTS project structure
-- প্রথম শহরের prototype scene তৈরির Editor builder
-- Third-person player movement ও follow camera
-- Rope grapple, jump, mobile touch buttons
-- Starter car ও mission marker
-- Offline player position/coin save
-- FPS cap ও graphics quality manager
+- Editor menu দিয়ে প্রথম 3D city scene তৈরি
+- Third-person player movement, follow camera, jump ও rope grapple
+- Mobile touch movement, jump, rope, drive ও save controls
+- Starter car-এর basic driving prototype
+- City guide NPC ও কথোপকথন
+- প্রথম mission: golden marker থেকে guide-এর কাছে যাওয়া
+- Corner shop interaction ও offline coin counter
+- Enter/exit করা যায় এমন ছোট house interior
+- Day/night cycle এবং clear/cloudy/rain weather cycle
+- Offline player position/coin save এবং graphics/FPS cap settings
 
 ## প্রথম Scene তৈরি
-Unity Editor-এ project খুলে:
-1. Assets/Scenes folder তৈরি করুন (না থাকলে)।
+Unity Editor-এ game-unity folder project হিসেবে খুলুন।
+1. Unity 2022.3 LTS ব্যবহার করুন।
 2. Menu থেকে XERATH > Build First Playable City Scene চাপুন।
 3. Assets/Scenes/XerathCityPrototype.unity খুলে Play চাপুন।
 
 ## Android build
-Unity Editor থেকে Android Build Support, SDK/NDK এবং OpenJDK install করে Android platform-এ switch করতে হবে। APK build Unity Editor/Unity build runner ছাড়া সম্পন্ন হয় না। এই repository-তে থাকা পুরোনো native APK workflow Unity project build করে না; সেটি মূল main app source থেকে আলাদা কাজ করে।
+Unity Editor থেকে Android Build Support, SDK/NDK এবং OpenJDK install করে Android platform-এ switch করতে হবে। APK build Unity Editor/Unity build runner ছাড়া সম্পন্ন হয় না। Repository-র পুরোনো native APK workflow Unity project build করে না; সেটি মূল app source-এর জন্য।
 
-## সতর্কতা
-120 FPS একটি target cap মাত্র; ফোনের GPU, display refresh rate, heat ও scene complexity অনুযায়ী প্রকৃত FPS কম-বেশি হবে। প্রথম prototype-এ primitive placeholder assets আছে; পরবর্তী ধাপে proper 3D models, animations, interiors, missions, NPCs, vehicles ও world streaming যোগ হবে।
+## বর্তমান সীমাবদ্ধতা
+এটি প্রথম gameplay prototype, সম্পূর্ণ open-world release নয়। Buildings ও character এখন placeholder geometry। পরবর্তী ধাপে vehicle physics, proper character/vehicle models, animation, traffic, NPC routines, expanded interiors, mission chains, districts, audio, optimization ও Android build pipeline যোগ হবে।
+
+120 FPS একটি target cap মাত্র; ফোনের GPU, display refresh rate, heat ও scene complexity অনুযায়ী প্রকৃত FPS কম-বেশি হবে.
