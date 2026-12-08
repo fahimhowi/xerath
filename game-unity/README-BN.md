@@ -18,7 +18,7 @@
 - City building facade: window rows, roof edges; রাস্তার street lights, public benches ও riverside seating
 - উন্নত পরিবেশ props: shop awning/sign/display windows, বাড়ির roof/windows, ঘরের bed/table furniture
 - Parked vehicle variety: taxi, pickup, airport service van, city bus ও delivery truck
-- বিভিন্ন রঙের parked cars, looping city traffic, কেন্দ্রীয় মোড়ে পালাক্রমে বদলানো traffic signal এবং হাঁটাচলা করা pedestrian NPC
+- বিভিন্ন রঙের parked cars, looping city traffic, red/yellow/green traffic signal এবং zebra crossing-এ signal-aware pedestrian NPC
 - Downtown, Riverside, Village Outskirts ও Coastal Highway district detection
 - Rafi-র সঙ্গে কথা বলার পরেই mission finish এবং একবারের shop reward
 - Life prototype: energy, hunger, খাবার, বিশ্রাম ও ছোট job income; cash/needs PlayerPrefs-এ সংরক্ষণ
@@ -93,3 +93,11 @@ Unity Editor থেকে Android Build Support, SDK/NDK এবং OpenJDK insta
 - Downtown-এর central intersection-এ horizontal/vertical traffic phase পালাক্রমে বদলায়।
 - সংশ্লিষ্ট signal red হলে intersection-এর কাছে traffic car থামে; green হলে আবার চলতে পারে।
 - পাহাড় ও traffic signal Unity Editor-এ scene generate করে Play Mode-এ পরীক্ষা করা বাকি।
+
+
+## Traffic signal ও pedestrian crossing update
+- Downtown intersection-এ horizontal ও vertical traffic-এর জন্য আলাদা green phase আছে।
+- Green থেকে red হওয়ার আগে yellow transition phase চলে; দুই দিকের signal একই সময়ে green হয় না।
+- Red/yellow phase-এ সংশ্লিষ্ট lane-এর traffic থামে।
+- Zebra crossing-এর pedestrian-রা নির্দিষ্ট safe signal phase-এ রাস্তা পার হয়।
+- Signal ও crossing-এর source code staticভাবে review করা হয়েছে; Unity compile/Play Mode test এখনো বাকি।
