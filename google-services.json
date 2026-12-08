@@ -46,6 +46,14 @@
           }
         },
         {
+          "client_id": "927842523180-s5135s924au8ddhluoqm18vimr1k8rtq.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.xerath.keyboard",
+            "certificate_hash": "b046f5a6723e0d3c79cd218f8d362a610c98c481"
+          }
+        },
+        {
           "client_id": "927842523180-bpeg435o5g3q4f1v71lcing91vtqtne9.apps.googleusercontent.com",
           "client_type": 3
         }
