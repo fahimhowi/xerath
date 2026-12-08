@@ -7,6 +7,7 @@ public class MobileTouchUI : MonoBehaviour
     public Transform vehicle;
     public PrototypeVehicle vehicleDrive;
     public FollowCamera followCamera;
+    public CombatSystem combat;
     public float vehicleUseDistance = 4f;
     bool driving;
     int cameraFinger = -1;
@@ -63,6 +64,7 @@ public class MobileTouchUI : MonoBehaviour
         if (!driving && GUI.Button(new Rect(rx, y + h, w, h), "JUMP", style) && hero) hero.Jump();
         if (!driving && GUI.Button(new Rect(rx - w - 8, y + h, w, h), "ROPE", style) && rope) rope.BeginGrapple();
         if (GUI.Button(new Rect(rx, y, w, h), "SAVE", style) && hero) OfflineSave.SavePlayer(hero.transform);
+        if (!driving && GUI.Button(new Rect(rx - w - 8, y - h - 7, w, h), "HIT", style) && combat) combat.Attack();
 
         bool closeToVehicle = vehicle && hero && Vector3.Distance(vehicle.position, hero.transform.position) <= vehicleUseDistance;
         if (GUI.Button(new Rect(rx - w - 8, y, w, h), driving ? "EXIT" : "DRIVE", style) && (driving || closeToVehicle))
