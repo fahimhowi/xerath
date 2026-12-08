@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#080b18">
+  <meta name="description" content="Welcome to the Xerath World — explore your AI world.">
+  <title>XERATH WORLD</title>
+  <style>
+    :root{color-scheme:dark;--bg:#080b18;--panel:rgba(19,25,49,.78);--line:rgba(158,174,255,.2);--muted:#aab4d3;--accent:#8c9cff}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:#f7f8ff;background:radial-gradient(ellipse at 50% 0%,#28336b 0%,#111936 36%,var(--bg) 75%);overflow-x:hidden}
+    body:before,body:after{content:"";position:fixed;border-radius:50%;filter:blur(70px);opacity:.22;pointer-events:none;z-index:-1}body:before{width:260px;height:260px;background:#6578ff;top:18%;left:-100px}body:after{width:300px;height:300px;background:#813bca;right:-130px;bottom:8%}
+    .wrap{width:min(920px,calc(100% - 36px));margin:auto;padding:48px 0 28px}.hero{text-align:center;padding:34px 0 30px}.eyebrow{letter-spacing:.34em;font-size:.72rem;color:#c0caff;font-weight:700}.hero h1{font-size:clamp(2.5rem,8vw,5.3rem);line-height:1.02;letter-spacing:.04em;margin:16px 0;background:linear-gradient(100deg,#fff 12%,#b8c5ff 48%,#a98aff 90%);color:transparent;background-clip:text}.hero p{color:var(--muted);font-size:1rem;line-height:1.7;margin:0 auto;max-width:540px}
+    .orb{height:190px;max-width:620px;margin:34px auto 20px;position:relative;display:grid;place-items:center;overflow:hidden;border:1px solid var(--line);border-radius:26px;background:linear-gradient(135deg,rgba(83,103,207,.18),rgba(114,55,170,.16)),radial-gradient(ellipse at 50% 100%,rgba(92,125,255,.35),transparent 60%)}
+    .orb:before{content:"";position:absolute;width:145px;height:145px;border-radius:50%;border:1px solid rgba(196,205,255,.7);box-shadow:0 0 28px #758cff, inset 0 0 28px rgba(123,145,255,.35);background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.8),rgba(112,130,255,.25) 24%,rgba(43,47,105,.6) 62%,transparent 72%);animation:float 6s ease-in-out infinite}
+    .orb:after{content:"";position:absolute;width:260px;height:70px;border:1px solid rgba(171,183,255,.42);border-radius:50%;transform:rotate(-18deg);box-shadow:0 0 18px rgba(117,139,255,.3)}
+    .orb span{position:relative;z-index:1;margin-top:145px;font-size:.68rem;letter-spacing:.25em;color:#d6dcff}
+    .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:24px 0}.card{padding:24px;border:1px solid var(--line);border-radius:22px;background:var(--panel);backdrop-filter:blur(16px);box-shadow:0 18px 60px rgba(0,0,0,.18);min-height:190px;display:flex;flex-direction:column;align-items:flex-start}.card .tag{font-size:.68rem;letter-spacing:.18em;color:#aebaff;font-weight:700}.card h2{font-size:1.35rem;margin:14px 0 8px}.card p{margin:0 0 22px;color:var(--muted);line-height:1.55;font-size:.92rem}.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;border:1px solid transparent;border-radius:12px;padding:13px 18px;font-weight:750;font-size:.9rem;cursor:pointer;margin-top:auto}.primary{color:#0b1025;background:linear-gradient(100deg,#b7c3ff,#8f9dff);box-shadow:0 8px 26px rgba(116,137,255,.25)}.secondary{color:#dbe0ff;background:rgba(255,255,255,.05);border-color:var(--line)}.soon{font-size:.72rem;color:#c1c9e7;border:1px solid var(--line);border-radius:999px;padding:6px 10px;margin-top:auto}.footer{text-align:center;color:#7782a7;font-size:.75rem;padding:18px 0 4px}
+    @keyframes float{50%{transform:translateY(-9px) scale(1.03)}}@media(max-width:600px){.wrap{padding-top:28px}.cards{grid-template-columns:1fr}.card{min-height:175px}.orb{height:165px}.hero{padding-top:26px}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="hero">
+      <div class="eyebrow">A NEW DIGITAL UNIVERSE</div>
+      <h1>WELCOME TO THE<br>XERATH WORLD</h1>
+      <p>Step into your own digital world. Explore, create, and experience AI — all in one place.</p>
+      <div class="orb" aria-label="Abstract glowing digital portal"><span>YOUR WORLD. YOUR XERATH.</span></div>
+    </header>
+    <section class="cards" aria-label="Xerath options">
+      <article class="card">
+        <div class="tag">01 / EXPLORE</div>
+        <h2>XERATH WEB APP</h2>
+        <p>Open the Xerath experience directly in your browser.</p>
+        <a class="btn primary" href="./app/">OPEN WEB APP <span aria-hidden="true">→</span></a>
+      </article>
+      <article class="card">
+        <div class="tag">02 / MOBILE</div>
+        <h2>DOWNLOAD APP</h2>
+        <p>The Android app section will be available in a future update.</p>
+        <span class="soon">COMING SOON</span>
+      </article>
+    </section>
+    <footer class="footer">© <span id="year"></span> XERATH WORLD · Built for exploration</footer>
+  </main>
+  <script>document.getElementById('year').textContent=new Date().getFullYear();</script>
+</body>
+</html>
