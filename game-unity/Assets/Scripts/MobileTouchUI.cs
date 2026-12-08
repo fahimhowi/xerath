@@ -9,7 +9,17 @@ public class MobileTouchUI : MonoBehaviour
     public FollowCamera followCamera;
     public CombatSystem combat;
     public ArcadeAircraftController aircraftController;
-    public BoatController boatController;
+    public BoatController[] boats;
+
+    BoatController ActiveBoat
+    {
+        get
+        {
+            if (boats == null) return null;
+            foreach (var boat in boats) if (boat && boat.IsBoarded) return boat;
+            return null;
+        }
+    }
     public float vehicleUseDistance = 4f;
     bool driving;
     int cameraFinger = -1;
@@ -25,7 +35,7 @@ public class MobileTouchUI : MonoBehaviour
         if (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow)) move.x += 1;
         if (move != Vector2.zero)
         {
-            if (boatController && boatController.IsBoarded) boatController.SetInput(move);
+            if (ActiveBoat) ActiveBoat.SetInput(move);
             else if (driving && vehicleDrive) vehicleDrive.SetInput(move);
             else hero.SetMove(move);
         }
@@ -72,8 +82,25 @@ public class MobileTouchUI : MonoBehaviour
         if (GUI.Button(new Rect(rx, y, w, h), "SAVE", style) && hero) OfflineSave.SavePlayer(hero.transform);
         if (!driving && GUI.Button(new Rect(rx - w - 8, y - h - 7, w, h), "HIT", style) && combat) combat.Attack();
         if (GUI.Button(new Rect(Screen.width * 0.5f - w, Screen.height - h - pad, 2*w, h), "FLY / EXIT", style) && aircraftController) aircraftController.TryBoardOrExit();
-        if (boatController && GUI.Button(new Rect(Screen.width * 0.5f - w, Screen.height - 2*h - pad - 8, 2*w, h), boatController.IsBoarded ? "EXIT BOAT" : "BOARD BOAT", style))
-            boatController.TryBoardOrExit();
+        bool anyBoatBoarded = ActiveBoat != null;
+        if (boats != null && GUI.Button(new Rect(Screen.width * 0.5f - w, Screen.height - 2*h - pad - 8, 2*w, h), anyBoatBoarded ? "EXIT BOAT" : "BOARD BOAT", style))
+        {
+            if (anyBoatBoarded) ActiveBoat.TryBoardOrExit();
+            else
+            {
+                BoatController nearestBoat = null;
+                float nearestDistance = float.MaxValue;
+                if (hero)
+                    foreach (var candidate in boats)
+                        if (candidate)
+                        {
+                            float distance = Vector3.Distance(hero.transform.position, candidate.transform.position);
+                            if (distance < candidate.boardDistance && distance < nearestDistance)
+                            { nearestBoat = candidate; nearestDistance = distance; }
+                        }
+                if (nearestBoat) nearestBoat.TryBoardOrExit();
+            }
+        }
 
         bool closeToVehicle = vehicle && hero && Vector3.Distance(vehicle.position, hero.transform.position) <= vehicleUseDistance;
         if (GUI.Button(new Rect(rx - w - 8, y, w, h), driving ? "EXIT" : "DRIVE", style) && (driving || closeToVehicle))
