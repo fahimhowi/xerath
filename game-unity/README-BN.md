@@ -18,6 +18,9 @@
 - বিভিন্ন রঙের parked cars, looping city traffic এবং হাঁটাচলা করা pedestrian NPC
 - Downtown, Riverside, Village Outskirts ও Coastal Highway district detection
 - Rafi-র সঙ্গে কথা বলার পরেই mission finish এবং একবারের shop reward
+- Life prototype: energy, hunger, খাবার, বিশ্রাম ও ছোট job income
+- Wanted level prototype: fictional city mischief, ধাপে ধাপে police response, helicopter ও story-event army support
+- Airport district: runway, terminal, hangar, helipad, passenger plane ও helicopter patrol
 - Offline player position/coin save এবং graphics/FPS cap settings
 
 ## প্রথম Scene তৈরি
