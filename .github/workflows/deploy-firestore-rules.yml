@@ -32,15 +32,17 @@ jobs:
         uses: google-github-actions/auth@v2
         with:
           credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-          token_format: access_token
+
+      - name: Set up Google Cloud CLI
+        uses: google-github-actions/setup-gcloud@v2
 
       - name: Fetch the currently deployed rules for this exact database
-        env:
-          ACCESS_TOKEN: ${{ steps.auth.outputs.auth_token }}
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p extracted
+          ACCESS_TOKEN="$(gcloud auth print-access-token)"
+          test -n "${ACCESS_TOKEN}"
           RELEASE_URL="https://firebaserules.googleapis.com/v1/projects/${FIREBASE_PROJECT_ID}/releases/cloud.firestore/${FIRESTORE_DATABASE_ID}"
           curl --fail --silent --show-error \
             -H "Authorization: Bearer ${ACCESS_TOKEN}" \
