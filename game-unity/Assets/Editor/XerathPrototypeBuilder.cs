@@ -58,6 +58,12 @@ public static class XerathPrototypeBuilder
         MakeCube("Dirt Shoulder A", new Vector3(-72,0.0f,-87), new Vector3(96,0.08f,1.2f), new Color(0.58f,0.48f,0.32f));
         MakeCube("Dirt Shoulder B", new Vector3(-72,0.0f,-77), new Vector3(96,0.08f,1.2f), new Color(0.58f,0.48f,0.32f));
 
+        // Distant mountain ranges around the island: layered rocky slopes and pale peaks.
+        MakeMountain("Northern Mountain Range", new Vector3(-82f,0f,72f), 1.0f);
+        MakeMountain("Eastern Mountain Range", new Vector3(91f,0f,28f), 0.88f);
+        MakeMountain("Western Mountain Range", new Vector3(-96f,0f,-18f), 0.82f);
+        MakeMountain("Southern Coastal Mountain", new Vector3(58f,0f,-101f), 0.72f);
+
         // Trees, palms and roadside greenery
         for (int i=0;i<18;i++)
         {
@@ -552,6 +558,31 @@ public static class XerathPrototypeBuilder
         }
         MakeCube(name + " Front Lights", position + new Vector3(0,0.08f,2.02f),
             new Vector3(1.25f,0.18f,0.06f), new Color(0.92f,0.88f,0.65f));
+    }
+
+    static void MakeMountain(string name, Vector3 position, float scale)
+    {
+        var root = new GameObject(name);
+        root.transform.position = position;
+        Color rock = new Color(0.30f,0.32f,0.31f);
+        Color rockLight = new Color(0.40f,0.41f,0.39f);
+        // Broad overlapping rock masses create a readable mountain silhouette.
+        MakeMountainRock(root.transform, name+" Lower Slope", new Vector3(0,5f,0), new Vector3(38f,12f,31f), rock, scale);
+        MakeMountainRock(root.transform, name+" Middle Slope", new Vector3(1f,13f,0), new Vector3(27f,17f,23f), rockLight, scale);
+        MakeMountainRock(root.transform, name+" Upper Peak", new Vector3(-1f,23f,1f), new Vector3(17f,22f,15f), rock, scale);
+        MakeMountainRock(root.transform, name+" Snow Cap", new Vector3(-1.5f,35f,1.5f), new Vector3(8f,8f,7f), new Color(0.83f,0.87f,0.88f), scale);
+        MakeMountainRock(root.transform, name+" Ridge A", new Vector3(-13f,15f,-2f), new Vector3(14f,14f,15f), rock, scale);
+        MakeMountainRock(root.transform, name+" Ridge B", new Vector3(13f,12f,3f), new Vector3(17f,12f,18f), rockLight, scale);
+    }
+
+    static void MakeMountainRock(Transform parent, string name, Vector3 localPosition, Vector3 scale, Color color, float factor)
+    {
+        var rock = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        rock.name = name;
+        rock.transform.SetParent(parent,false);
+        rock.transform.localPosition = localPosition * factor;
+        rock.transform.localScale = scale * factor;
+        rock.GetComponent<Renderer>().material = NewMaterial(color);
     }
 
     static void MakeTree(string name, Vector3 position, float scale)
