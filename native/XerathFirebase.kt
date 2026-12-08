@@ -12,7 +12,7 @@ import com.google.firebase.firestore.FirebaseFirestore
  */
 object XerathFirebase {
     private const val PROJECT_ID = "gen-lang-client-0415434603"
-    private const val APPLICATION_ID = "1:927842523180:web:689176f666bfe755045989"
+    private const val APPLICATION_ID = "1:927842523180:android:3db21f37055ab6b9045989"
     private const val API_KEY = "AIzaSyAueukOPSG74Vz-FFLNsGGmJ56KCxDuYOM"
     private const val STORAGE_BUCKET = "gen-lang-client-0415434603.firebasestorage.app"
     private const val DATABASE_ID = "ai-studio-xerathkeyboard-0d597f04-8adc-419b-81c9-4fd54ed06dd2"
