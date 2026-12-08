@@ -145,7 +145,7 @@ public static class XerathPrototypeBuilder
         exitAction.displayName = "EXIT HOUSE";
         exitAction.destination = exitPoint.transform;
 
-        var manager = new GameObject("XERATH Systems");
+        var rainObject = new GameObject("Rain Particles");\n        var rainParticles = rainObject.AddComponent<ParticleSystem>();\n        var rainMain = rainParticles.main;\n        rainMain.loop = true;\n        rainMain.startLifetime = 1.4f;\n        rainMain.startSpeed = 18f;\n        rainMain.startSize = 0.045f;\n        rainMain.maxParticles = 2400;\n        rainMain.simulationSpace = ParticleSystemSimulationSpace.World;\n        var rainEmission = rainParticles.emission;\n        rainEmission.rateOverTime = 900f;\n        var rainShape = rainParticles.shape;\n        rainShape.shapeType = ParticleSystemShapeType.Box;\n        rainShape.scale = new Vector3(55f, 1f, 55f);\n        rainParticles.Stop();\n        weather.rain = rainParticles;\n\n        var manager = new GameObject("XERATH Systems");
         manager.AddComponent<GraphicsSettingsManager>();
         var controls = manager.AddComponent<MobileTouchUI>();
         controls.hero = motor;
@@ -154,7 +154,7 @@ public static class XerathPrototypeBuilder
         controls.vehicleDrive = vehicleDrive;
         controls.followCamera = follow;
         var worldUI = manager.AddComponent<WorldGameplayUI>();
-        worldUI.player = player.transform;
+        worldUI.player = player.transform;\n        weather.followTarget = player.transform;
         OfflineSave.LoadPlayer(player.transform);
 
         EditorSceneManager.SaveScene(scene, "Assets/Scenes/XerathCityPrototype.unity");
