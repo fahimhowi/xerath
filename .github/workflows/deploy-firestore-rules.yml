@@ -44,9 +44,14 @@ jobs:
           ACCESS_TOKEN="$(gcloud auth print-access-token)"
           test -n "${ACCESS_TOKEN}"
           RELEASE_URL="https://firebaserules.googleapis.com/v1/projects/${FIREBASE_PROJECT_ID}/releases/cloud.firestore/${FIRESTORE_DATABASE_ID}"
-          curl --fail --silent --show-error \
+          HTTP_STATUS="$(curl --silent --show-error -w '%{http_code}' \
             -H "Authorization: Bearer ${ACCESS_TOKEN}" \
-            "${RELEASE_URL}" --output /tmp/firestore-release.json
+            "${RELEASE_URL}" --output /tmp/firestore-release.json)"
+          if [ "${HTTP_STATUS}" != "200" ]; then
+            echo "Firestore release API returned HTTP ${HTTP_STATUS}:"
+            cat /tmp/firestore-release.json
+            exit 1
+          fi
           RULESET_NAME="$(python3 -c 'import json; print(json.load(open("/tmp/firestore-release.json"))["rulesetName"])')"
           test -n "${RULESET_NAME}"
           curl --fail --silent --show-error \
