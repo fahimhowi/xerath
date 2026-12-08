@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class WorldActionTarget : MonoBehaviour
 {
-    public enum ActionType { StartMission, FinishMission, EnterInterior, ExitInterior, Shop, VisitAirport }
+    public enum ActionType { StartMission, FinishMission, EnterInterior, ExitInterior, Shop, VisitAirport, StartRiverDelivery, FinishRiverDelivery }
     public ActionType actionType;
     public string displayName = "Interact";
     public Transform destination;
@@ -49,6 +49,22 @@ public class WorldActionTarget : MonoBehaviour
                     player.position = destination.position;
                     Rigidbody body = player.GetComponent<Rigidbody>();
                     if (body) body.velocity = Vector3.zero;
+                }
+                break;
+            case ActionType.StartRiverDelivery:
+                if (PlayerPrefs.GetInt("xerath_delivery_done", 0) == 0)
+                {
+                    PlayerPrefs.SetInt("xerath_delivery_active", 1);
+                    PlayerPrefs.Save();
+                }
+                break;
+            case ActionType.FinishRiverDelivery:
+                if (PlayerPrefs.GetInt("xerath_delivery_active", 0) == 1)
+                {
+                    PlayerPrefs.SetInt("xerath_delivery_active", 0);
+                    PlayerPrefs.SetInt("xerath_delivery_done", 1);
+                    OfflineSave.AddCoins(75);
+                    PlayerPrefs.Save();
                 }
                 break;
             case ActionType.Shop:
