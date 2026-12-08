@@ -1,0 +1,43 @@
+using UnityEngine;
+
+public class WorldActionTarget : MonoBehaviour
+{
+    public enum ActionType { StartMission, FinishMission, EnterInterior, ExitInterior, Shop }
+    public ActionType actionType;
+    public string displayName = "Interact";
+    public Transform destination;
+    public int shopReward = 0;
+
+    public void Activate(Transform player)
+    {
+        if (!player) return;
+        switch (actionType)
+        {
+            case ActionType.StartMission:
+                PlayerPrefs.SetInt("xerath_mission_active", 1);
+                PlayerPrefs.SetInt("xerath_mission_done", 0);
+                PlayerPrefs.Save();
+                break;
+            case ActionType.FinishMission:
+                if (PlayerPrefs.GetInt("xerath_mission_active", 0) == 1)
+                {
+                    PlayerPrefs.SetInt("xerath_mission_active", 0);
+                    PlayerPrefs.SetInt("xerath_mission_done", 1);
+                    OfflineSave.AddCoins(100);
+                }
+                break;
+            case ActionType.EnterInterior:
+            case ActionType.ExitInterior:
+                if (destination)
+                {
+                    player.position = destination.position;
+                    Rigidbody body = player.GetComponent<Rigidbody>();
+                    if (body) body.velocity = Vector3.zero;
+                }
+                break;
+            case ActionType.Shop:
+                if (shopReward > 0) OfflineSave.AddCoins(shopReward);
+                break;
+        }
+    }
+}
