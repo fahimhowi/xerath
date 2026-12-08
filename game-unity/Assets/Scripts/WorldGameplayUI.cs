@@ -6,7 +6,7 @@ public class WorldGameplayUI : MonoBehaviour
     public float interactionRange = 4.5f;
     WorldActionTarget nearest;
     PrototypeNPC nearestNPC;
-    bool showDialogue;
+    bool showDialogue;\n    bool showFullMap;
 
     void Update()
     {
@@ -28,20 +28,20 @@ public class WorldGameplayUI : MonoBehaviour
     void DrawMiniMap()
     {
         float size = Mathf.Clamp(Screen.width * 0.30f, 112f, 148f);
-        Rect map = new Rect(Screen.width - size - 12f, 112f, size, size);
-        GUI.Box(map, "XERATH MAP");
+        Rect map = showFullMap\n            ? new Rect(Screen.width * 0.08f, Screen.height * 0.12f, Screen.width * 0.84f, Screen.height * 0.70f)\n            : new Rect(Screen.width - size - 12f, 112f, size, size);
+        GUI.Box(map, showFullMap ? "XERATH WORLD MAP  •  TAP MAP BUTTON TO CLOSE" : "XERATH MAP");
         Color old = GUI.color;
         GUI.color = new Color(0.25f,0.28f,0.30f,0.9f);
         GUI.DrawTexture(new Rect(map.x+8,map.y+size*0.48f,size-16,3), Texture2D.whiteTexture);
         GUI.DrawTexture(new Rect(map.x+size*0.48f,map.y+20,3,size-28), Texture2D.whiteTexture);
         GUI.color = Color.yellow;
-        DrawMapDot(map, new Vector3(72,0,-76), 7f);
+        DrawMapDot(map, new Vector3(72,0,-76), showFullMap ? 12f : 7f);
         GUI.color = Color.cyan;
-        DrawMapDot(map, new Vector3(0,0,24), 6f);
+        DrawMapDot(map, new Vector3(0,0,24), showFullMap ? 10f : 6f);
         GUI.color = Color.green;
-        DrawMapDot(map, new Vector3(-45,0,35), 6f);
+        DrawMapDot(map, new Vector3(-45,0,35), showFullMap ? 10f : 6f);
         GUI.color = Color.red;
-        if (player) DrawMapDot(map, player.position, 7f);
+        if (player) DrawMapDot(map, player.position, showFullMap ? 13f : 7f);
         GUI.color = old;
     }
 
@@ -66,7 +66,7 @@ public class WorldGameplayUI : MonoBehaviour
         string objective = active ? (PlayerPrefs.GetInt("xerath_guide_met", 0) == 1 ? "Mission: Reach the green marker" : "Mission: Talk to Rafi the city guide") : (done ? "Mission complete! +100 coins" : "Mission: Find the golden marker");
         GUI.Label(new Rect(12, 70 * scale, Screen.width - 24, 30 * scale), objective, label);
         GUI.Label(new Rect(12, 98 * scale, Screen.width - 24, 26 * scale), "DISTRICT: " + DistrictZone.CurrentDistrict, label);
-        DrawMiniMap();
+        if (GUI.Button(new Rect(Screen.width - 142, 106, 130, 36), showFullMap ? "CLOSE MAP" : "FULL MAP"))\n            showFullMap = !showFullMap;\n        if (showFullMap) DrawMiniMap(); else DrawMiniMap();
 
         if (nearest && GUI.Button(new Rect(x, y, 138 * scale, 52 * scale), nearest.displayName, style))
         {
