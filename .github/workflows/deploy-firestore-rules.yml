@@ -1,0 +1,110 @@
+name: Deploy Xerath Firestore Rules
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      FIREBASE_PROJECT_ID: gen-lang-client-0415434603
+      FIRESTORE_DATABASE_ID: ai-studio-xerathkeyboard-0d597f04-8adc-419b-81c9-4fd54ed06dd2
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Download original Xerath project
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 \
+            https://raw.githubusercontent.com/fahimhowi/xerath/main/XERATH-GitHub-Ready.zip \
+            --output XERATH-GitHub-Ready.zip
+          mkdir extracted
+          unzip -q XERATH-GitHub-Ready.zip -d extracted
+          test -s extracted/firestore.rules
+          test -s native/firestore-native-rules.txt
+
+      - name: Merge native chat rules without removing existing rules
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+
+          rules_path = Path("extracted/firestore.rules")
+          snippet_path = Path("native/firestore-native-rules.txt")
+          rules = rules_path.read_text(encoding="utf-8")
+          snippet = snippet_path.read_text(encoding="utf-8")
+          marker = "match /users/{userId}/nativeChats/{chatId}"
+
+          if marker not in rules:
+              lines = rules.splitlines(keepends=True)
+              if len(lines) < 3 or lines[-2].strip() != "}" or lines[-1].strip() != "}":
+                  raise SystemExit("Unexpected Firestore rules structure; refusing to change or deploy it.")
+              insertion = "\n".join("    " + line for line in snippet.splitlines()) + "\n"
+              rules = "".join(lines[:-2]) + insertion + "".join(lines[-2:])
+              rules_path.write_text(rules, encoding="utf-8")
+
+          # Use a separate named-database rules file; do not alter the default database config.
+          Path("extracted/firestore.xerath.rules").write_text(rules, encoding="utf-8")
+          print("Existing rules preserved; native-chat owner rules merged.")
+          PY
+
+      - name: Configure only the Xerath named database
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          config_path = Path("extracted/firebase.json")
+          config = json.loads(config_path.read_text(encoding="utf-8")) if config_path.exists() else {}
+          firestore = config.get("firestore")
+
+          if isinstance(firestore, dict):
+              entries = [firestore] if firestore.get("database") else [{"database": "(default)", **firestore}]
+          elif isinstance(firestore, list):
+              entries = firestore
+          elif firestore is None:
+              entries = []
+          else:
+              raise SystemExit("Unsupported firebase.json Firestore configuration; refusing to deploy.")
+
+          database_id = os.environ["FIRESTORE_DATABASE_ID"]
+          found = False
+          for entry in entries:
+              if entry.get("database") == database_id:
+                  entry["rules"] = "firestore.xerath.rules"
+                  found = True
+                  break
+          if not found:
+              entries.append({"database": database_id, "rules": "firestore.xerath.rules"})
+
+          config["firestore"] = entries
+          config_path.write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
+          print("Configured deployment target:", database_id)
+          PY
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+
+      - name: Install Firebase CLI
+        run: npm install --global firebase-tools@15.38.1
+
+      - name: Deploy only Xerath named-database rules
+        working-directory: extracted
+        shell: bash
+        run: |
+          set -euo pipefail
+          firebase deploy \
+            --only "firestore:${FIRESTORE_DATABASE_ID}:rules" \
+            --project "${FIREBASE_PROJECT_ID}" \
+            --non-interactive
