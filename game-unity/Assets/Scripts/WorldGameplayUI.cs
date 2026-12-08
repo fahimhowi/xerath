@@ -43,6 +43,10 @@ public class WorldGameplayUI : MonoBehaviour
         DrawMapDot(map, new Vector3(0,0,24), showFullMap ? 10f : 6f);
         GUI.color = Color.green;
         DrawMapDot(map, new Vector3(-45,0,35), showFullMap ? 10f : 6f);
+        GUI.color = new Color(0.1f,0.85f,0.95f);
+        if (PlayerPrefs.GetInt("xerath_delivery_done", 0) == 0)
+            DrawMapDot(map, PlayerPrefs.GetInt("xerath_delivery_active", 0) == 1
+                ? new Vector3(-2,0,-16) : new Vector3(-31,0,53), showFullMap ? 11f : 6f);
         GUI.color = Color.red;
         if (player) DrawMapDot(map, player.position, showFullMap ? 13f : 7f);
         GUI.color = old;
@@ -67,7 +71,14 @@ public class WorldGameplayUI : MonoBehaviour
         bool active = PlayerPrefs.GetInt("xerath_mission_active", 0) == 1;
         bool done = PlayerPrefs.GetInt("xerath_mission_done", 0) == 1;
         int stage = PlayerPrefs.GetInt("xerath_mission_stage", 0);
-        string objective = active ? (stage == 2 ? "Mission 2: Check in at the Airport" : (PlayerPrefs.GetInt("xerath_guide_met", 0) == 1 ? "Mission 1: Reach the green marker" : "Mission 1: Talk to Rafi the city guide")) : (done ? "Story chapter complete! +250 coins" : "Mission: Find the golden marker");
+        bool deliveryActive = PlayerPrefs.GetInt("xerath_delivery_active", 0) == 1;
+        bool deliveryDone = PlayerPrefs.GetInt("xerath_delivery_done", 0) == 1;
+        string objective = deliveryActive
+            ? "SIDE MISSION: Deliver the river parcel to the corner shop"
+            : (active ? (stage == 2 ? "Mission 2: Check in at the Airport" : (PlayerPrefs.GetInt("xerath_guide_met", 0) == 1 ? "Mission 1: Reach the green marker" : "Mission 1: Talk to Rafi the city guide"))
+            : (done ? "Story chapter complete! +250 coins" : "Mission: Find the golden marker"));
+        if (!deliveryActive && deliveryDone)
+            objective += "  |  River delivery complete: +75 coins";
         GUI.Label(new Rect(12, 70 * scale, Screen.width - 24, 30 * scale), objective, label);
         GUI.Label(new Rect(12, 98 * scale, Screen.width - 24, 26 * scale), "DISTRICT: " + DistrictZone.CurrentDistrict, label);
         if (GUI.Button(new Rect(Screen.width - 142, 106, 130, 36), showFullMap ? "CLOSE MAP" : "FULL MAP"))
