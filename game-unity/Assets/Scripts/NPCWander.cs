@@ -9,6 +9,7 @@ public class NPCWander : MonoBehaviour
     public float noticeDistance = 4.5f;
     public Transform player;
     public DayNightCycle dayNight;
+    public CityWeatherCycle weather;
 
     Vector3 centre;
     Vector3 destination;
@@ -47,12 +48,14 @@ public class NPCWander : MonoBehaviour
         flat.y = 0f;
         if (flat.magnitude < 0.5f)
         {
-            pauseUntil = Time.time + Random.Range(pauseMin, pauseMax);
+            float pauseScale = weather && weather.IsRaining ? 1.7f : 1f;
+            pauseUntil = Time.time + Random.Range(pauseMin, pauseMax) * pauseScale;
             ChooseDestination();
             return;
         }
         Vector3 direction = flat.normalized;
-        transform.position += direction * speed * Time.deltaTime;
+        float weatherSpeed = weather && weather.IsRaining ? 0.62f : (weather && weather.IsCloudy ? 0.88f : 1f);
+        transform.position += direction * speed * weatherSpeed * Time.deltaTime;
         if (direction.sqrMagnitude > 0.01f)
             transform.rotation = Quaternion.Slerp(transform.rotation,
                 Quaternion.LookRotation(direction), 7f * Time.deltaTime);
