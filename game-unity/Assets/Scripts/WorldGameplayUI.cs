@@ -35,8 +35,9 @@ public class WorldGameplayUI : MonoBehaviour
 
         bool active = PlayerPrefs.GetInt("xerath_mission_active", 0) == 1;
         bool done = PlayerPrefs.GetInt("xerath_mission_done", 0) == 1;
-        string objective = active ? "Mission: Meet the city guide" : (done ? "Mission complete! +100 coins" : "Mission: Find the golden marker");
+        string objective = active ? (PlayerPrefs.GetInt("xerath_guide_met", 0) == 1 ? "Mission: Reach the green marker" : "Mission: Talk to Rafi the city guide") : (done ? "Mission complete! +100 coins" : "Mission: Find the golden marker");
         GUI.Label(new Rect(12, 70 * scale, Screen.width - 24, 30 * scale), objective, label);
+        GUI.Label(new Rect(12, 98 * scale, Screen.width - 24, 26 * scale), "DISTRICT: " + DistrictZone.CurrentDistrict, label);
 
         if (nearest && GUI.Button(new Rect(x, y, 138 * scale, 52 * scale), nearest.displayName, style))
         {
@@ -46,6 +47,11 @@ public class WorldGameplayUI : MonoBehaviour
         if (nearestNPC && GUI.Button(new Rect(x, y, 138 * scale, 52 * scale), "TALK", style))
         {
             showDialogue = true;
+            if (PlayerPrefs.GetInt("xerath_mission_active", 0) == 1)
+            {
+                PlayerPrefs.SetInt("xerath_guide_met", 1);
+                PlayerPrefs.Save();
+            }
         }
         if (showDialogue && nearestNPC)
         {
