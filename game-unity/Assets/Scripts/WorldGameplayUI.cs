@@ -79,10 +79,11 @@ public class WorldGameplayUI : MonoBehaviour
             nearest.Activate(player);
             showDialogue = false;
         }
-        if (nearestNPC && GUI.Button(new Rect(x, y, 138 * scale, 52 * scale), "TALK", style))
+        if (nearestNPC && GUI.Button(new Rect(x, y, 138 * scale, 52 * scale), "TALK: " + nearestNPC.characterName, style))
         {
             showDialogue = true;
-            if (PlayerPrefs.GetInt("xerath_mission_active", 0) == 1)
+            nearestNPC.ResetDialogue();
+            if (nearestNPC.characterName == "Rafi" && PlayerPrefs.GetInt("xerath_mission_active", 0) == 1)
             {
                 PlayerPrefs.SetInt("xerath_guide_met", 1);
                 PlayerPrefs.Save();
