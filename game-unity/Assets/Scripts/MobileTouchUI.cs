@@ -5,7 +5,10 @@ public class MobileTouchUI : MonoBehaviour
     public HeroMotor hero;
     public RopeGrapple rope;
     public Transform vehicle;
+    public PrototypeVehicle vehicleDrive;
+    public FollowCamera followCamera;
     public float vehicleUseDistance = 4f;
+    bool driving;
 
     void Update()
     {
@@ -15,7 +18,12 @@ public class MobileTouchUI : MonoBehaviour
         if (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow)) move.y -= 1;
         if (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow)) move.x -= 1;
         if (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow)) move.x += 1;
-        if (move != Vector2.zero) hero.SetMove(move);
+        if (move != Vector2.zero)
+        {
+            if (driving && vehicleDrive) vehicleDrive.SetInput(move);
+            else hero.SetMove(move);
+        }
+        else if (driving && vehicleDrive) vehicleDrive.SetInput(Vector2.zero);
     }
 
     void OnGUI()
@@ -32,19 +40,27 @@ public class MobileTouchUI : MonoBehaviour
         if (GUI.RepeatButton(new Rect(x + w, y + h + 5, w, h), "▼", style)) move.y = -1;
         if (GUI.RepeatButton(new Rect(x, y + h, w, h), "◀", style)) move.x = -1;
         if (GUI.RepeatButton(new Rect(x + 2*w, y + h, w, h), "▶", style)) move.x = 1;
-        if (hero) hero.SetMove(move);
+        if (driving && vehicleDrive) vehicleDrive.SetInput(move);
+        else if (hero) hero.SetMove(move);
 
         float rx = Screen.width - w - pad;
-        if (GUI.Button(new Rect(rx, y + h, w, h), "JUMP", style) && hero) hero.Jump();
-        if (GUI.Button(new Rect(rx - w - 8, y + h, w, h), "ROPE", style) && rope) rope.BeginGrapple();
+        if (!driving && GUI.Button(new Rect(rx, y + h, w, h), "JUMP", style) && hero) hero.Jump();
+        if (!driving && GUI.Button(new Rect(rx - w - 8, y + h, w, h), "ROPE", style) && rope) rope.BeginGrapple();
         if (GUI.Button(new Rect(rx, y, w, h), "SAVE", style) && hero) OfflineSave.SavePlayer(hero.transform);
-        if (GUI.Button(new Rect(rx - w - 8, y, w, h), "USE", style) && vehicle && hero &&
-            Vector3.Distance(vehicle.position, hero.transform.position) <= vehicleUseDistance)
-            Debug.Log("Vehicle interaction prototype: driving controls are next milestone.");
+        bool closeToVehicle = vehicle && hero && Vector3.Distance(vehicle.position, hero.transform.position) <= vehicleUseDistance;
+        if (GUI.Button(new Rect(rx - w - 8, y, w, h), driving ? "EXIT" : "DRIVE", style) && (driving || closeToVehicle))
+        {
+            driving = !driving;
+            if (vehicleDrive) vehicleDrive.SetInput(Vector2.zero);
+            if (hero) hero.GetComponent<Collider>().enabled = !driving;
+            if (followCamera) followCamera.target = driving ? vehicle : hero.transform;
+            if (driving && hero) hero.transform.position = vehicle.position + vehicle.right * 2.2f;
+        }
 
         GUI.Label(new Rect(pad, pad, 240*s, 28*s), "XERATH  |  COINS: " + OfflineSave.Coins,
             new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(16*s), fontStyle = FontStyle.Bold });
-        GUI.Label(new Rect(pad, pad + 28*s, 300*s, 24*s), "Explore • Rope • Jump • Save",
+        GUI.Label(new Rect(pad, pad + 28*s, 300*s, 24*s),
+            driving ? "DRIVING • Touch arrows to steer" : "Explore • Rope • Jump • Save",
             new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(12*s) });
     }
 }
