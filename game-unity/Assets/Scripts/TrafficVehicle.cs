@@ -64,8 +64,12 @@ public class TrafficVehicle : MonoBehaviour
         Vector3 p = transform.position;
         bool redForLane = signal && !(alongX ? signal.HorizontalGreen : signal.VerticalGreen);
         float lanePosition = alongX ? p.x : p.z;
-        bool approachingIntersection = Mathf.Abs(lanePosition) < 9f;
-        if (redForLane && approachingIntersection) currentSpeed = 0f;
+        float travelDirection = Mathf.Sign(baseSpeed);
+        float stopLine = travelDirection >= 0f ? -10f : 10f;
+        bool approachingStopLine = travelDirection >= 0f
+            ? lanePosition >= stopLine && lanePosition < 0f
+            : lanePosition <= stopLine && lanePosition > 0f;
+        if (redForLane && approachingStopLine) currentSpeed = 0f;
         p += (alongX ? Vector3.right : Vector3.forward) * currentSpeed * Time.deltaTime;
         float axis = alongX ? p.x : p.z;
         if (currentSpeed >= 0f && axis > maxBound) axis = minBound;
