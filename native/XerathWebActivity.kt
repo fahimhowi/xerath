@@ -31,6 +31,7 @@ class XerathWebActivity : AppCompatActivity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        XerathFirebase.initialize(applicationContext)
         title = "XERATH"
         window.statusBarColor = Color.rgb(7, 11, 20)
         window.navigationBarColor = Color.rgb(7, 11, 20)
