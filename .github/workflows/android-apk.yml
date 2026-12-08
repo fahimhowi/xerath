@@ -31,6 +31,33 @@ jobs:
           unzip -q XERATH-GitHub-Ready.zip -d extracted
           test -d extracted/android-project/app/src/main
 
+      - name: Build complete Xerath frontend for offline APK packaging
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: extracted/package.json
+      - name: Bundle Xerath frontend into Android app
+        working-directory: extracted
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("vite.config.ts")
+          s = p.read_text(encoding="utf-8")
+          if "base: process.env.XERATH_ANDROID_BUILD" not in s:
+              s = s.replace("return {\\n    plugins:", "return {\\n    base: process.env.XERATH_ANDROID_BUILD === '1' ? './' : '/',\\n    plugins:")
+          s = s.replace("process.env.NODE_ENV === 'production' ? VitePWA(", "process.env.NODE_ENV === 'production' && process.env.XERATH_ANDROID_BUILD !== '1' ? VitePWA(")
+          p.write_text(s, encoding="utf-8")
+          PY
+          npm install --no-audit --no-fund
+          XERATH_ANDROID_BUILD=1 npm run build
+          mkdir -p android-project/app/src/main/assets/xerath
+          cp -a dist/. android-project/app/src/main/assets/xerath/
+          test -s android-project/app/src/main/assets/xerath/index.html
+          echo "Complete Xerath frontend bundled locally into APK assets."
+
       - name: Prepare merged Firestore rules for deployment
         shell: bash
         run: |
@@ -61,7 +88,7 @@ jobs:
           TARGET="extracted/android-project/app/src/main/java/com/xerath/keyboard/ui/XerathWebActivity.kt"
           mkdir -p "$(dirname "$TARGET")"
           curl --fail --location --retry 3 https://raw.githubusercontent.com/fahimhowi/xerath/main/native/XerathWebActivity.kt --output "$TARGET"
-          echo "Native Android UI applied; AI Studio UI is not displayed."
+          echo "Bundled local Xerath app UI applied; no external AI Studio page is displayed."
 
       - name: Add Firebase Authentication and Firestore SDK
         shell: bash
@@ -75,6 +102,8 @@ jobs:
           firebase = 'dependencies {\n    implementation(platform("com.google.firebase:firebase-bom:33.7.0"))\n    implementation("com.google.firebase:firebase-auth")\n    implementation("com.google.firebase:firebase-firestore")'
           if 'com.google.firebase:firebase-auth' not in s:
               s = s.replace(marker, firebase, 1)
+          if 'androidx.webkit:webkit' not in s:
+              s = s.replace('dependencies {', 'dependencies {\\n    implementation("androidx.webkit:webkit:1.12.1")', 1)
           p.write_text(s, encoding="utf-8")
           manifest = Path("extracted/android-project/app/src/main/AndroidManifest.xml")
           m = manifest.read_text(encoding="utf-8")
