@@ -27,6 +27,13 @@ jobs:
       ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
       ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
     steps:
+      - name: Configure Git SHA-256 object format
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config --global init.defaultObjectFormat sha256
+          test "$(git config --global init.defaultObjectFormat)" = "sha256"
+
       - name: Checkout repository files
         uses: actions/checkout@v4
         with:
