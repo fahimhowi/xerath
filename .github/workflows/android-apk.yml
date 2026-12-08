@@ -128,7 +128,8 @@ jobs:
           if "com.google.gms.google-services" not in source:
               if "plugins {" not in source:
                   raise SystemExit("Android app Gradle file has no plugins block; cannot safely add Google Services plugin")
-              source = source.replace("plugins {", "plugins {\\n    " + plugin, 1)
+              nl = chr(10)
+              source = source.replace("plugins {", "plugins {" + nl + "    " + plugin, 1)
               gradle.write_text(source, encoding="utf-8")
           print("Firebase Android config validated and copied; Google Services plugin configured.")
           PY
