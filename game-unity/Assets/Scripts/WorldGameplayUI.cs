@@ -66,7 +66,7 @@ public class WorldGameplayUI : MonoBehaviour
         string objective = active ? (PlayerPrefs.GetInt("xerath_guide_met", 0) == 1 ? "Mission: Reach the green marker" : "Mission: Talk to Rafi the city guide") : (done ? "Mission complete! +100 coins" : "Mission: Find the golden marker");
         GUI.Label(new Rect(12, 70 * scale, Screen.width - 24, 30 * scale), objective, label);
         GUI.Label(new Rect(12, 98 * scale, Screen.width - 24, 26 * scale), "DISTRICT: " + DistrictZone.CurrentDistrict, label);
-        if (GUI.Button(new Rect(Screen.width - 142, 106, 130, 36), showFullMap ? "CLOSE MAP" : "FULL MAP"))\n            showFullMap = !showFullMap;\n        if (showFullMap) DrawMiniMap(); else DrawMiniMap();
+        if (GUI.Button(new Rect(Screen.width - 142, 106, 130, 36), showFullMap ? "CLOSE MAP" : "FULL MAP"))\n            showFullMap = !showFullMap;\n        DrawMiniMap();
 
         if (nearest && GUI.Button(new Rect(x, y, 138 * scale, 52 * scale), nearest.displayName, style))
         {
