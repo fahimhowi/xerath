@@ -21,6 +21,7 @@
 - Life prototype: energy, hunger, খাবার, বিশ্রাম ও ছোট job income
 - Wanted level prototype: fictional city mischief, ধাপে ধাপে police response, helicopter ও story-event army support
 - Airport district: runway, terminal, hangar, helipad, passenger plane ও helicopter patrol
+- On-screen minimap: player location, mission marker, guide ও airport marker
 - Offline player position/coin save এবং graphics/FPS cap settings
 
 ## প্রথম Scene তৈরি
