@@ -12,7 +12,7 @@ public class PedestrianCrossingAgent : MonoBehaviour
 
     void Update()
     {
-        if (!signal || !signal.HorizontalGreen) return;
+        if (!signal || !signal.PedestrianWalkAllowed) return;
         if (waitTimer > 0f)
         {
             waitTimer -= Time.deltaTime;
