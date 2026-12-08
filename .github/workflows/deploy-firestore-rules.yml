@@ -93,7 +93,7 @@ jobs:
               lines = rules.splitlines(keepends=True)
               if len(lines) < 3 or lines[-2].strip() != "}" or lines[-1].strip() != "}":
                   raise SystemExit("Unexpected live rules structure; refusing to change or deploy it.")
-              insertion = "\\n".join("    " + line for line in snippet.splitlines()) + "\\n"
+              insertion = "\n".join("    " + line for line in snippet.splitlines()) + "\n"
               rules = "".join(lines[:-2]) + insertion + "".join(lines[-2:])
               rules_path.write_text(rules, encoding="utf-8")
           print("Live rules preserved; native chat owner rules merged.")
@@ -116,7 +116,7 @@ jobs:
                   }
               ]
           }
-          Path("extracted/firebase.json").write_text(json.dumps(config, indent=2) + "\\n", encoding="utf-8")
+          Path("extracted/firebase.json").write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
           PY
 
       - name: Install Firebase CLI
