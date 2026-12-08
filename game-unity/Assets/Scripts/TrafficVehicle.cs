@@ -67,8 +67,8 @@ public class TrafficVehicle : MonoBehaviour
         float travelDirection = Mathf.Sign(baseSpeed);
         float stopLine = travelDirection >= 0f ? -10f : 10f;
         bool approachingStopLine = travelDirection >= 0f
-            ? lanePosition >= stopLine && lanePosition < 0f
-            : lanePosition <= stopLine && lanePosition > 0f;
+            ? lanePosition >= stopLine && lanePosition <= stopLine + 1f
+            : lanePosition <= stopLine && lanePosition >= stopLine - 1f;
         if (redForLane && approachingStopLine) currentSpeed = 0f;
         p += (alongX ? Vector3.right : Vector3.forward) * currentSpeed * Time.deltaTime;
         float axis = alongX ? p.x : p.z;
