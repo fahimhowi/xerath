@@ -35,10 +35,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          curl --fail --location --retry 3 https://raw.githubusercontent.com/fahimhowi/xerath/main/native/firestore-native-rules.txt --output /tmp/firestore-native-rules.txt
           python3 - <<'PY'
           from pathlib import Path
           rules = Path("extracted/firestore.rules")
-          snippet = Path("native/firestore-native-rules.txt").read_text(encoding="utf-8")
+          snippet = Path("/tmp/firestore-native-rules.txt").read_text(encoding="utf-8")
           current = rules.read_text(encoding="utf-8")
           marker = "match /users/{userId}/nativeChats/{chatId}"
           if marker not in current:
