@@ -28,6 +28,51 @@ public static class XerathPrototypeBuilder
         weather.sun = light;
 
         MakeCube("Island Ground", new Vector3(0,-0.6f,0), new Vector3(260,1,260), new Color(0.24f,0.42f,0.27f));
+
+        // Surrounding sea and sandy coastline
+        Color seaBlue = new Color(0.035f, 0.28f, 0.43f);
+        MakeCube("Sea North", new Vector3(0,-0.16f,150), new Vector3(340,0.25f,40), seaBlue);
+        MakeCube("Sea South", new Vector3(0,-0.16f,-150), new Vector3(340,0.25f,40), seaBlue);
+        MakeCube("Sea East", new Vector3(150,-0.16f,0), new Vector3(40,0.25f,260), seaBlue);
+        MakeCube("Sea West", new Vector3(-150,-0.16f,0), new Vector3(40,0.25f,260), seaBlue);
+        MakeCube("Sandy North Shore", new Vector3(0,-0.02f,126), new Vector3(260,0.16f,7), new Color(0.72f,0.64f,0.43f));
+        MakeCube("Sandy South Shore", new Vector3(0,-0.02f,-126), new Vector3(260,0.16f,7), new Color(0.72f,0.64f,0.43f));
+        MakeCube("Sandy East Shore", new Vector3(126,-0.02f,0), new Vector3(7,0.16f,260), new Color(0.72f,0.64f,0.43f));
+        MakeCube("Sandy West Shore", new Vector3(-126,-0.02f,0), new Vector3(7,0.16f,260), new Color(0.72f,0.64f,0.43f));
+
+        // A winding river, grassy banks and a road bridge
+        MakeCube("River Water", new Vector3(0,0.015f,62), new Vector3(238,0.12f,13), new Color(0.04f,0.36f,0.52f));
+        MakeCube("River North Bank", new Vector3(0,0.025f,70), new Vector3(238,0.18f,3), new Color(0.30f,0.40f,0.22f));
+        MakeCube("River South Bank", new Vector3(0,0.025f,54), new Vector3(238,0.18f,3), new Color(0.30f,0.40f,0.22f));
+        MakeCube("Bridge Deck", new Vector3(0,0.32f,62), new Vector3(16,0.5f,23), new Color(0.34f,0.35f,0.34f));
+        MakeCube("Bridge Rail Left", new Vector3(-7.6f,1.0f,62), new Vector3(0.35f,1.1f,22), new Color(0.58f,0.60f,0.58f));
+        MakeCube("Bridge Rail Right", new Vector3(7.6f,1.0f,62), new Vector3(0.35f,1.1f,22), new Color(0.58f,0.60f,0.58f));
+
+        // Unpaved village roads with lighter gravel shoulders
+        MakeCube("Village Dirt Road A", new Vector3(-72,0.015f,-82), new Vector3(92,0.10f,7), new Color(0.43f,0.32f,0.20f));
+        MakeCube("Village Dirt Road B", new Vector3(92,0.015f,88), new Vector3(7,0.10f,76), new Color(0.43f,0.32f,0.20f));
+        MakeCube("Dirt Shoulder A", new Vector3(-72,0.0f,-87), new Vector3(96,0.08f,1.2f), new Color(0.58f,0.48f,0.32f));
+        MakeCube("Dirt Shoulder B", new Vector3(-72,0.0f,-77), new Vector3(96,0.08f,1.2f), new Color(0.58f,0.48f,0.32f));
+
+        // Trees, palms and roadside greenery
+        for (int i=0;i<18;i++)
+        {
+            float x = -112f + i*13f;
+            MakeTree("Coastal Tree " + i, new Vector3(x,0,-111f + (i%3)*5f), 1.0f + (i%4)*0.12f);
+            MakeTree("North Tree " + i, new Vector3(x,0,108f - (i%4)*4f), 0.9f + (i%3)*0.16f);
+        }
+        for (int i=0;i<12;i++)
+        {
+            float z = -95f + i*17f;
+            MakeTree("East Palm " + i, new Vector3(108f-(i%3)*4f,0,z), 1.1f);
+            MakeTree("West Palm " + i, new Vector3(-108f+(i%2)*4f,0,z), 1.0f);
+        }
+        for (int i=0;i<10;i++)
+        {
+            float x = -105f + i*22f;
+            MakeTree("Riverbank Tree " + i, new Vector3(x,0,77f+(i%2)*3f), 0.85f);
+        }
+
         MakeCube("Main Road", new Vector3(0,-0.05f,0), new Vector3(16,0.12f,220), new Color(0.12f,0.13f,0.15f));
         MakeCube("Cross Road", new Vector3(0,0.02f,0), new Vector3(220,0.13f,14), new Color(0.12f,0.13f,0.15f));
         for (int i=-9;i<=9;i++)
@@ -145,7 +190,24 @@ public static class XerathPrototypeBuilder
         exitAction.displayName = "EXIT HOUSE";
         exitAction.destination = exitPoint.transform;
 
-        var rainObject = new GameObject("Rain Particles");\n        var rainParticles = rainObject.AddComponent<ParticleSystem>();\n        var rainMain = rainParticles.main;\n        rainMain.loop = true;\n        rainMain.startLifetime = 1.4f;\n        rainMain.startSpeed = 18f;\n        rainMain.startSize = 0.045f;\n        rainMain.maxParticles = 2400;\n        rainMain.simulationSpace = ParticleSystemSimulationSpace.World;\n        var rainEmission = rainParticles.emission;\n        rainEmission.rateOverTime = 900f;\n        var rainShape = rainParticles.shape;\n        rainShape.shapeType = ParticleSystemShapeType.Box;\n        rainShape.scale = new Vector3(55f, 1f, 55f);\n        rainParticles.Stop();\n        weather.rain = rainParticles;\n\n        var manager = new GameObject("XERATH Systems");
+        var rainObject = new GameObject("Rain Particles");
+        var rainParticles = rainObject.AddComponent<ParticleSystem>();
+        var rainMain = rainParticles.main;
+        rainMain.loop = true;
+        rainMain.startLifetime = 1.4f;
+        rainMain.startSpeed = 18f;
+        rainMain.startSize = 0.045f;
+        rainMain.maxParticles = 2400;
+        rainMain.simulationSpace = ParticleSystemSimulationSpace.World;
+        var rainEmission = rainParticles.emission;
+        rainEmission.rateOverTime = 900f;
+        var rainShape = rainParticles.shape;
+        rainShape.shapeType = ParticleSystemShapeType.Box;
+        rainShape.scale = new Vector3(55f, 1f, 55f);
+        rainParticles.Stop();
+        weather.rain = rainParticles;
+
+        var manager = new GameObject("XERATH Systems");
         manager.AddComponent<GraphicsSettingsManager>();
         var controls = manager.AddComponent<MobileTouchUI>();
         controls.hero = motor;
@@ -154,11 +216,34 @@ public static class XerathPrototypeBuilder
         controls.vehicleDrive = vehicleDrive;
         controls.followCamera = follow;
         var worldUI = manager.AddComponent<WorldGameplayUI>();
-        worldUI.player = player.transform;\n        weather.followTarget = player.transform;
+        worldUI.player = player.transform;
+        weather.followTarget = player.transform;
         OfflineSave.LoadPlayer(player.transform);
 
         EditorSceneManager.SaveScene(scene, "Assets/Scenes/XerathCityPrototype.unity");
         Debug.Log("XERATH prototype scene created. Open Assets/Scenes/XerathCityPrototype.unity and press Play.");
+    }
+
+
+    static void MakeTree(string name, Vector3 position, float scale)
+    {
+        var trunk = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        trunk.name = name + " Trunk";
+        trunk.transform.position = position + Vector3.up * (1.7f * scale);
+        trunk.transform.localScale = new Vector3(0.42f, 1.7f, 0.42f) * scale;
+        trunk.GetComponent<Renderer>().material = NewMaterial(new Color(0.28f, 0.17f, 0.09f));
+
+        var crown = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        crown.name = name + " Leaves";
+        crown.transform.position = position + Vector3.up * (3.7f * scale);
+        crown.transform.localScale = new Vector3(2.7f, 2.5f, 2.7f) * scale;
+        crown.GetComponent<Renderer>().material = NewMaterial(new Color(0.12f, 0.34f, 0.15f));
+
+        var crown2 = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        crown2.name = name + " Upper Leaves";
+        crown2.transform.position = position + Vector3.up * (4.7f * scale);
+        crown2.transform.localScale = new Vector3(1.8f, 1.8f, 1.8f) * scale;
+        crown2.GetComponent<Renderer>().material = NewMaterial(new Color(0.17f, 0.40f, 0.18f));
     }
 
     static GameObject MakeCube(string name, Vector3 position, Vector3 scale, Color color)
