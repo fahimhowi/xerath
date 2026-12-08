@@ -72,7 +72,7 @@ public class MobileTouchUI : MonoBehaviour
         if (GUI.Button(new Rect(rx - w - 8, y, w, h), driving ? "EXIT" : "DRIVE", style) && (driving || closeToVehicle))
         {
             driving = !driving;
-            if (vehicleDrive) vehicleDrive.SetInput(Vector2.zero);
+            if (vehicleDrive) { vehicleDrive.SetInput(Vector2.zero); vehicleDrive.SetBrake(false); }
             if (hero) hero.GetComponent<Collider>().enabled = !driving;
             if (followCamera) followCamera.target = driving ? vehicle : hero.transform;
             if (!driving && hero && vehicle) hero.transform.position = vehicle.position + vehicle.right * 2.2f;
