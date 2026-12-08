@@ -62,7 +62,7 @@ public class TrafficVehicle : MonoBehaviour
         float weatherFactor = weather && weather.IsRaining ? 0.68f : (weather && weather.IsCloudy ? 0.90f : 1f);
         float currentSpeed = baseSpeed * weatherFactor;
         Vector3 p = transform.position;
-        bool redForLane = signal && (alongX ? !signal.HorizontalGreen : signal.HorizontalGreen);
+        bool redForLane = signal && !(alongX ? signal.HorizontalGreen : signal.VerticalGreen);
         float lanePosition = alongX ? p.x : p.z;
         bool approachingIntersection = Mathf.Abs(lanePosition) < 9f;
         if (redForLane && approachingIntersection) currentSpeed = 0f;
