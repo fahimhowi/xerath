@@ -4,6 +4,7 @@ public class CityWeatherCycle : MonoBehaviour
 {
     public Light sun;
     public ParticleSystem rain;
+    public Transform followTarget;
     public float changeEverySeconds = 180f;
     float timer;
     int weatherIndex;
@@ -19,6 +20,8 @@ public class CityWeatherCycle : MonoBehaviour
             weatherIndex = (weatherIndex + 1) % 3;
             ApplyWeather();
         }
+        if (rain && followTarget)
+            rain.transform.position = followTarget.position + Vector3.up * 16f;
     }
 
     void ApplyWeather()
@@ -34,6 +37,8 @@ public class CityWeatherCycle : MonoBehaviour
         {
             var emission = rain.emission;
             emission.enabled = rainy;
+            if (rainy && !rain.isPlaying) rain.Play();
+            if (!rainy && rain.isPlaying) rain.Stop();
         }
     }
 }
