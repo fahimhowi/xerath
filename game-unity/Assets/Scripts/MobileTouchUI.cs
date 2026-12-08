@@ -8,7 +8,7 @@ public class MobileTouchUI : MonoBehaviour
     public PrototypeVehicle vehicleDrive;
     public FollowCamera followCamera;
     public float vehicleUseDistance = 4f;
-    bool driving;
+    bool driving;\n    int cameraFinger = -1;
 
     void Update()
     {
@@ -26,7 +26,7 @@ public class MobileTouchUI : MonoBehaviour
         else if (driving && vehicleDrive) vehicleDrive.SetInput(Vector2.zero);
     }
 
-    void OnGUI()
+    void HandleCameraTouch()\n    {\n        if (!followCamera) return;\n        if (Input.touchCount == 0) { cameraFinger = -1; return; }\n        for (int i = 0; i < Input.touchCount; i++)\n        {\n            Touch touch = Input.GetTouch(i);\n            if (touch.phase == TouchPhase.Began && touch.position.x > Screen.width * 0.42f) cameraFinger = touch.fingerId;\n            if (touch.fingerId == cameraFinger && (touch.phase == TouchPhase.Moved || touch.phase == TouchPhase.Stationary))\n                followCamera.RotateCamera(touch.deltaPosition);\n        }\n    }\n\n    void OnGUI()
     {
         float s = Mathf.Clamp(Screen.width / 390f, 0.8f, 1.5f);
         float w = 64f * s, h = 54f * s, pad = 14f * s;
