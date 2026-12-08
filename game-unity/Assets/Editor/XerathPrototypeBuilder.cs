@@ -369,19 +369,23 @@ public static class XerathPrototypeBuilder
         var root = new GameObject(name);
         root.transform.position = position;
         root.transform.rotation = Quaternion.Euler(0f,rotation,0f);
-        var hull = MakeCube(name+" Hull", position, new Vector3(2.5f,0.65f,6.2f), new Color(0.34f,0.19f,0.10f));
-        hull.transform.SetParent(root.transform,true);
-        var deck = MakeCube(name+" Deck", position+new Vector3(0,0.38f,0), new Vector3(2.25f,0.16f,5.4f), new Color(0.62f,0.43f,0.22f));
-        deck.transform.SetParent(root.transform,true);
-        var cabin = MakeCube(name+" Cabin", position+new Vector3(0,0.95f,-0.45f), new Vector3(1.55f,1.0f,1.75f), new Color(0.78f,0.78f,0.68f));
-        cabin.transform.SetParent(root.transform,true);
-        var glass = MakeCube(name+" Cabin Glass", position+new Vector3(0,1.02f,0.48f), new Vector3(1.25f,0.62f,0.08f), new Color(0.12f,0.32f,0.42f));
-        glass.transform.SetParent(root.transform,true);
-        var bow = MakeCube(name+" Bow", position+new Vector3(0,0.20f,3.05f), new Vector3(1.8f,0.35f,0.45f), new Color(0.30f,0.16f,0.08f));
-        bow.transform.SetParent(root.transform,true);
-        var seat = MakeCube(name+" Seat", position+new Vector3(0,0.62f,-2.0f), new Vector3(1.25f,0.25f,0.55f), new Color(0.18f,0.16f,0.14f));
-        seat.transform.SetParent(root.transform,true);
+        MakeBoatPart(root.transform,name+" Hull",Vector3.zero,new Vector3(2.5f,0.65f,6.2f),new Color(0.34f,0.19f,0.10f));
+        MakeBoatPart(root.transform,name+" Deck",new Vector3(0,0.38f,0),new Vector3(2.25f,0.16f,5.4f),new Color(0.62f,0.43f,0.22f));
+        MakeBoatPart(root.transform,name+" Cabin",new Vector3(0,0.95f,-0.45f),new Vector3(1.55f,1.0f,1.75f),new Color(0.78f,0.78f,0.68f));
+        MakeBoatPart(root.transform,name+" Cabin Glass",new Vector3(0,1.02f,0.48f),new Vector3(1.25f,0.62f,0.08f),new Color(0.12f,0.32f,0.42f));
+        MakeBoatPart(root.transform,name+" Bow",new Vector3(0,0.20f,3.05f),new Vector3(1.8f,0.35f,0.45f),new Color(0.30f,0.16f,0.08f));
+        MakeBoatPart(root.transform,name+" Seat",new Vector3(0,0.62f,-2.0f),new Vector3(1.25f,0.25f,0.55f),new Color(0.18f,0.16f,0.14f));
         root.AddComponent<BoatController>();
+    }
+
+    static void MakeBoatPart(Transform parent, string name, Vector3 localPosition, Vector3 scale, Color color)
+    {
+        var part = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        part.name = name;
+        part.transform.SetParent(parent,false);
+        part.transform.localPosition = localPosition;
+        part.transform.localScale = scale;
+        part.GetComponent<Renderer>().material = NewMaterial(color);
     }
 
     static void DecorateBuilding(string name, float x, float z, float width, float depth, float height)
