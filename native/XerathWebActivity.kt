@@ -1,68 +1,38 @@
 package com.xerath.keyboard.ui
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Color
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
-import android.webkit.WebResourceRequest
-import android.webkit.WebView
-import android.webkit.WebViewClient
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import org.json.JSONArray
 import org.json.JSONObject
-import org.json.JSONTokener
 
-/** Native Xerath chat screen. The invisible WebView is only a same-origin transport
- * to the existing AI Studio backend; no hosted website UI is shown to the user. */
+/**
+ * Standalone native Xerath screen.
+ * No hosted AI Studio page, WebView, or AI Studio URL is loaded here.
+ * Chat is kept locally until a separately hosted, authenticated AI API is configured.
+ */
 class XerathWebActivity : AppCompatActivity() {
     private lateinit var historyView: LinearLayout
     private lateinit var scroll: ScrollView
     private lateinit var composer: EditText
     private lateinit var sendButton: Button
-    private lateinit var transport: WebView
-    private lateinit var rootLayout: LinearLayout
     private val history = mutableListOf<Pair<String, String>>()
-    private var backendReady = false
-    private var sending = false
 
-    @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        title = "XERATH AI"
+        title = "XERATH"
         window.statusBarColor = Color.rgb(13, 15, 20)
         window.navigationBarColor = Color.rgb(13, 15, 20)
         buildUi()
         restoreHistory()
-
-        transport = WebView(this).apply {
-            alpha = 0f
-            isFocusable = false
-            settings.javaScriptEnabled = true
-            settings.domStorageEnabled = true
-            settings.allowFileAccess = false
-            settings.allowContentAccess = false
-            settings.javaScriptCanOpenWindowsAutomatically = false
-            settings.setSupportMultipleWindows(false)
-            webViewClient = object : WebViewClient() {
-                override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =
-                    request.url.host != "ai.studio"
-
-                override fun onPageFinished(view: WebView, url: String) {
-                    backendReady = url.startsWith("https://ai.studio/")
-                    if (backendReady) Toast.makeText(this@XerathWebActivity, "XERATH AI ready", Toast.LENGTH_SHORT).show()
-                }
-            }
-            loadUrl("https://ai.studio/apps/0d597f04-8adc-419b-81c9-4fd54ed06dd2")
-        }
-        rootLayout.addView(transport, LinearLayout.LayoutParams(1, 1))
     }
 
     private fun buildUi() {
@@ -71,7 +41,6 @@ class XerathWebActivity : AppCompatActivity() {
             setBackgroundColor(Color.rgb(13, 15, 20))
             setPadding(dp(16), dp(14), dp(16), dp(12))
         }
-        rootLayout = root
         root.addView(TextView(this).apply {
             text = "XERATH"
             textSize = 25f
@@ -79,11 +48,20 @@ class XerathWebActivity : AppCompatActivity() {
             typeface = android.graphics.Typeface.DEFAULT_BOLD
         })
         root.addView(TextView(this).apply {
-            text = "AI ASSISTANT  ·  Native Android"
+            text = "YOUR OWN ANDROID APP"
             textSize = 12f
             setTextColor(Color.LTGRAY)
             setPadding(0, dp(2), 0, dp(12))
         })
+        val notice = TextView(this).apply {
+            text = "Native Xerath interface is active. Online AI will connect when a standalone secure AI API is configured. No external AI website is opened."
+            textSize = 13f
+            setTextColor(Color.rgb(220, 190, 120))
+            setBackgroundColor(Color.rgb(35, 38, 46))
+            setPadding(dp(12), dp(10), dp(12), dp(10))
+        }
+        root.addView(notice, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
+
         scroll = ScrollView(this)
         historyView = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -91,9 +69,13 @@ class XerathWebActivity : AppCompatActivity() {
         }
         scroll.addView(historyView)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
         composer = EditText(this).apply {
-            hint = "Message XERATH..."
+            hint = "Write a message..."
             setTextColor(Color.WHITE)
             setHintTextColor(Color.GRAY)
             setBackgroundColor(Color.rgb(35, 38, 46))
@@ -102,55 +84,23 @@ class XerathWebActivity : AppCompatActivity() {
         }
         row.addView(composer, LinearLayout.LayoutParams(0, -2, 1f))
         sendButton = Button(this).apply {
-            text = "SEND"
+            text = "SAVE"
             setTextColor(Color.BLACK)
             setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.rgb(232, 190, 92)))
-            setOnClickListener { sendMessage() }
+            setOnClickListener { saveMessage() }
         }
         row.addView(sendButton, LinearLayout.LayoutParams(-2, -2).apply { leftMargin = dp(8) })
         root.addView(row)
         setContentView(root)
     }
 
-    private fun sendMessage() {
-        val prompt = composer.text.toString().trim()
-        if (prompt.isEmpty() || sending) return
+    private fun saveMessage() {
+        val message = composer.text.toString().trim()
+        if (message.isEmpty()) return
         composer.setText("")
-        history.add("user" to prompt)
-        addBubble("YOU", prompt, true)
+        history.add("user" to message)
+        addBubble("YOU", message, true)
         persistHistory()
-        if (!backendReady) {
-            addBubble("XERATH", "AI connection is starting. Please wait a moment and send again.", false)
-            return
-        }
-        sending = true
-        sendButton.isEnabled = false
-        val messages = JSONArray()
-        history.takeLast(10).forEach { (role, content) ->
-            messages.put(JSONObject().put("role", role).put("content", content))
-        }
-        val body = JSONObject().put("messages", messages).toString()
-        val jsBody = JSONObject.quote(body)
-        val js = "(async()=>{try{const r=await fetch('/api/ai/chat',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:$jsBody});const d=await r.json();return JSON.stringify({ok:r.ok,data:d});}catch(e){return JSON.stringify({ok:false,data:{error:String(e)}});}})()"
-        transport.evaluateJavascript(js) { value ->
-            runOnUiThread {
-                sending = false
-                sendButton.isEnabled = true
-                try {
-                    val encoded = JSONTokener(value ?: "null").nextValue() as? String
-                    val result = JSONObject(encoded ?: "{}")
-                    val data = result.optJSONObject("data") ?: JSONObject()
-                    val answer = if (result.optBoolean("ok")) data.optString("reply")
-                        else "AI service unavailable: " + data.optString("error", "Please try again.")
-                    val reply = answer.ifBlank { "No response received. Please try again." }
-                    history.add("assistant" to reply)
-                    addBubble("XERATH", reply, false)
-                    persistHistory()
-                } catch (_: Exception) {
-                    addBubble("XERATH", "Could not read the AI response. Please try again.", false)
-                }
-            }
-        }
     }
 
     private fun addBubble(label: String, text: String, user: Boolean) {
@@ -192,9 +142,4 @@ class XerathWebActivity : AppCompatActivity() {
     }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
-
-    override fun onDestroy() {
-        if (::transport.isInitialized) transport.destroy()
-        super.onDestroy()
-    }
 }
