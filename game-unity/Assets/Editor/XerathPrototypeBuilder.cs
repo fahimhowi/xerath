@@ -243,13 +243,13 @@ public static class XerathPrototypeBuilder
                     new Vector3(crossingX,0.13f,-6f+stripe*2f), new Vector3(1.1f,0.025f,0.85f), Color.white);
             var crossingNpc = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             crossingNpc.name = "Crosswalk Pedestrian "+crossing;
-            crossingNpc.transform.position = new Vector3(crossingX,1.1f,-10f);
+            crossingNpc.transform.position = new Vector3(crossingX,1.1f,-7f);
             crossingNpc.GetComponent<Renderer>().material = NewMaterial(new Color(0.72f,0.42f,0.18f));
             var crossingAgent = crossingNpc.AddComponent<PedestrianCrossingAgent>();
             crossingAgent.signal = trafficSignal.GetComponent<CityTrafficSignal>();
-            crossingAgent.pointA = new Vector3(crossingX,1.1f,-10f);
-            crossingAgent.pointB = new Vector3(crossingX,1.1f,10f);
-            crossingAgent.walkSpeed = 1.15f;
+            crossingAgent.pointA = new Vector3(crossingX,1.1f,-7f);
+            crossingAgent.pointB = new Vector3(crossingX,1.1f,7f);
+            crossingAgent.walkSpeed = 1.5f;
             crossingNpc.AddComponent<ProceduralCharacterAnimator>();
         }
 
