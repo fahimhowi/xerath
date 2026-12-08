@@ -215,6 +215,9 @@ public static class XerathPrototypeBuilder
         for (int i=0;i<3;i++)
             MakeTrafficCar("Main Road Traffic Reverse " + i, new Vector3(-4.2f,0.75f,88f-i*72f), false, -4.2f-i*0.3f, -102f, 102f, -4.2f, new Color(0.22f,0.48f,0.32f));
 
+        foreach (var trafficCar in FindObjectsOfType<TrafficVehicle>())
+            trafficCar.weather = weather;
+
         // Pedestrians walking around sidewalks and neighbourhood blocks
         Vector3[] pedestrianSpawns = {
             new Vector3(13f,1.1f,-35f), new Vector3(-14f,1.1f,38f),
