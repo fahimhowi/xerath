@@ -9,6 +9,9 @@ public class CityWeatherCycle : MonoBehaviour
     float timer;
     int weatherIndex;
 
+    public bool IsRaining { get { return weatherIndex == 2; } }
+    public bool IsCloudy { get { return weatherIndex == 1; } }
+
     void Start() { ApplyWeather(); }
 
     void Update()
