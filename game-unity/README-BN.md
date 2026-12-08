@@ -63,3 +63,11 @@ Unity Editor থেকে Android Build Support, SDK/NDK এবং OpenJDK insta
 - সফল delivery-তে একবার 75 coins পাওয়া যায়; mission progress PlayerPrefs-এ রাখা হয়।
 - Side mission active থাকলে objective text ও minimap marker pickup/drop-off location দেখায়।
 - এই side mission Unity Editor-এ scene generate করে Play Mode-এ পরীক্ষা করা বাকি।
+
+
+## Weather-aware pedestrian behaviour
+- NPC pedestrian-রা weather cycle-এর সঙ্গে যুক্ত।
+- বৃষ্টির সময় হাঁটার গতি কমে এবং গন্তব্যে পৌঁছে বেশি সময় বিরতি নেয়।
+- মেঘলা আবহাওয়ায় হাঁটার গতি সামান্য কম থাকে।
+- পরিষ্কার আবহাওয়ায় স্বাভাবিক গতিতে হাঁটে; রাতের বিশ্রামের নিয়মও চালু থাকে।
+- এই পরিবর্তন Unity Editor-এর Play Mode-এ পরীক্ষা করা বাকি।
