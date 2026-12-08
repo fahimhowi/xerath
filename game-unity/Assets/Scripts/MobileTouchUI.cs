@@ -39,7 +39,7 @@ public class MobileTouchUI : MonoBehaviour
             else if (driving && vehicleDrive) vehicleDrive.SetInput(move);
             else hero.SetMove(move);
         }
-        else if (boatController && boatController.IsBoarded) boatController.SetInput(Vector2.zero);
+        else if (ActiveBoat) ActiveBoat.SetInput(Vector2.zero);
         else if (driving && vehicleDrive) vehicleDrive.SetInput(Vector2.zero);
     }
 
@@ -71,7 +71,7 @@ public class MobileTouchUI : MonoBehaviour
         if (GUI.RepeatButton(new Rect(x + w, y + h + 5, w, h), "▼", style)) move.y = -1;
         if (GUI.RepeatButton(new Rect(x, y + h, w, h), "◀", style)) move.x = -1;
         if (GUI.RepeatButton(new Rect(x + 2*w, y + h, w, h), "▶", style)) move.x = 1;
-        if (boatController && boatController.IsBoarded) boatController.SetInput(move);
+        if (ActiveBoat) ActiveBoat.SetInput(move);
         else if (driving && vehicleDrive) vehicleDrive.SetInput(move);
         else if (hero) hero.SetMove(move);
 
