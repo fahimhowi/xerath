@@ -49,11 +49,17 @@ public class ArcadeAircraftController : MonoBehaviour
 
     void ExitAircraft()
     {
-        if (!flying || !aircraft) return;
-        Vector3 side = aircraft.right * 3f;
-        player.position = aircraft.position + side + Vector3.up * 1.2f;
-        player.gameObject.SetActive(true);
-        if (followCamera) followCamera.target = player;
+        if (!flying) return;
+        if (player)
+        {
+            if (aircraft)
+            {
+                Vector3 side = aircraft.right * 3f;
+                player.position = aircraft.position + side + Vector3.up * 1.2f;
+            }
+            player.gameObject.SetActive(true);
+            if (followCamera) followCamera.target = player;
+        }
         if (patrol) patrol.enabled = true;
         aircraft = null;
         patrol = null;
