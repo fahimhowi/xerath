@@ -48,6 +48,10 @@ public static class XerathPrototypeBuilder
         MakeCube("Bridge Rail Left", new Vector3(-7.6f,1.0f,62), new Vector3(0.35f,1.1f,22), new Color(0.58f,0.60f,0.58f));
         MakeCube("Bridge Rail Right", new Vector3(7.6f,1.0f,62), new Vector3(0.35f,1.1f,22), new Color(0.58f,0.60f,0.58f));
 
+        // Small working river boat and coastal fishing boat
+        MakeBoat("Riverside Motor Boat", new Vector3(-38f,0.45f,62f), 0f);
+        MakeBoat("Coastal Fishing Boat", new Vector3(0f,0.45f,-139f), 90f);
+
         // Unpaved village roads with lighter gravel shoulders
         MakeCube("Village Dirt Road A", new Vector3(-72,0.015f,-82), new Vector3(92,0.10f,7), new Color(0.43f,0.32f,0.20f));
         MakeCube("Village Dirt Road B", new Vector3(92,0.015f,88), new Vector3(7,0.10f,76), new Color(0.43f,0.32f,0.20f));
@@ -209,6 +213,13 @@ public static class XerathPrototypeBuilder
             wander.radius = 9f;
             wander.speed = 1.1f + 0.15f*(i%3);
             pedestrian.AddComponent<ProceduralCharacterAnimator>();
+            var localNpc = pedestrian.AddComponent<PrototypeNPC>();
+            localNpc.characterName = new string[] { "Mina", "Arif", "Nila", "Hasan", "Tania", "Rokon" }[i];
+            localNpc.dialogue = new string[] {
+                "Hello! Welcome to this part of Xerath.",
+                "The riverside is peaceful today. Have a look around!",
+                "You can explore the shops, roads and airport. There is plenty to discover."
+            };
         }
 
 
@@ -328,6 +339,12 @@ public static class XerathPrototypeBuilder
         aircraftController.player = player.transform;
         aircraftController.hero = motor;
         aircraftController.followCamera = follow;
+        var boats = FindObjectsOfType<BoatController>();
+        foreach (var boat in boats)
+        {
+            boat.player = player.transform;
+            boat.followCamera = follow;
+        }
         controls.aircraftController = aircraftController;
         controls.hero = motor;
         controls.rope = grapple;
@@ -345,6 +362,26 @@ public static class XerathPrototypeBuilder
 
 
 
+
+    static void MakeBoat(string name, Vector3 position, float rotation)
+    {
+        var root = new GameObject(name);
+        root.transform.position = position;
+        root.transform.rotation = Quaternion.Euler(0f,rotation,0f);
+        var hull = MakeCube(name+" Hull", position, new Vector3(2.5f,0.65f,6.2f), new Color(0.34f,0.19f,0.10f));
+        hull.transform.SetParent(root.transform,true);
+        var deck = MakeCube(name+" Deck", position+new Vector3(0,0.38f,0), new Vector3(2.25f,0.16f,5.4f), new Color(0.62f,0.43f,0.22f));
+        deck.transform.SetParent(root.transform,true);
+        var cabin = MakeCube(name+" Cabin", position+new Vector3(0,0.95f,-0.45f), new Vector3(1.55f,1.0f,1.75f), new Color(0.78f,0.78f,0.68f));
+        cabin.transform.SetParent(root.transform,true);
+        var glass = MakeCube(name+" Cabin Glass", position+new Vector3(0,1.02f,0.48f), new Vector3(1.25f,0.62f,0.08f), new Color(0.12f,0.32f,0.42f));
+        glass.transform.SetParent(root.transform,true);
+        var bow = MakeCube(name+" Bow", position+new Vector3(0,0.20f,3.05f), new Vector3(1.8f,0.35f,0.45f), new Color(0.30f,0.16f,0.08f));
+        bow.transform.SetParent(root.transform,true);
+        var seat = MakeCube(name+" Seat", position+new Vector3(0,0.62f,-2.0f), new Vector3(1.25f,0.25f,0.55f), new Color(0.18f,0.16f,0.14f));
+        seat.transform.SetParent(root.transform,true);
+        root.AddComponent<BoatController>();
+    }
 
     static void DecorateBuilding(string name, float x, float z, float width, float depth, float height)
     {
