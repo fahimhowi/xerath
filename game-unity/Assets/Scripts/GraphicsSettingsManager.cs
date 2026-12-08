@@ -18,7 +18,9 @@ public class GraphicsSettingsManager : MonoBehaviour
 
     public void SetQuality(int level)
     {
-        int safeLevel = Mathf.Clamp(level, 0, QualitySettings.names.Length - 1);
+        int qualityCount = QualitySettings.names.Length;
+        if (qualityCount == 0) return;
+        int safeLevel = Mathf.Clamp(level, 0, qualityCount - 1);
         QualitySettings.SetQualityLevel(safeLevel, true);
         PlayerPrefs.SetInt("xerath_quality", safeLevel);
         PlayerPrefs.Save();
