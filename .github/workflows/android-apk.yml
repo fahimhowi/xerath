@@ -12,6 +12,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: xerath-native-apk
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -26,6 +30,25 @@ jobs:
           mkdir extracted
           unzip -q XERATH-GitHub-Ready.zip -d extracted
           test -d extracted/android-project/app/src/main
+
+      - name: Prepare merged Firestore rules for deployment
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          rules = Path("extracted/firestore.rules")
+          snippet = Path("native/firestore-native-rules.txt").read_text(encoding="utf-8")
+          current = rules.read_text(encoding="utf-8")
+          marker = "match /users/{userId}/nativeChats/{chatId}"
+          if marker not in current:
+              pos = current.rfind("}")
+              if pos < 0:
+                  raise SystemExit("Firestore rules closing brace not found")
+              current = current[:pos] + "\\n    " + snippet.replace("\\n", "\\n    ") + "\\n" + current[pos:]
+              rules.write_text(current, encoding="utf-8")
+          print("Merged rules prepared; Firebase Console publish is still required.")
+          PY
 
       - name: Apply native Xerath AI screen
         shell: bash
@@ -89,7 +112,7 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Configure stable app update signing
+      - name: Apply CI signing (debug key; replace before public release)
         shell: bash
         working-directory: extracted
         run: |
@@ -111,6 +134,14 @@ jobs:
         run: |
           set -euo pipefail
           gradle --no-daemon assembleRelease
+
+      - name: Upload merged Firestore rules
+        uses: actions/upload-artifact@v4
+        with:
+          name: Xerath-Firestore-Rules
+          path: extracted/firestore.rules
+          if-no-files-found: error
+          retention-days: 90
 
       - name: Upload Xerath APK
         uses: actions/upload-artifact@v4
