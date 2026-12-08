@@ -176,6 +176,11 @@ public static class XerathPrototypeBuilder
         MakeParkedCar("Parked Blue Car", new Vector3(24,0.8f,-22), new Color(0.10f,0.28f,0.68f));
         MakeParkedCar("Parked White Van", new Vector3(-24,1.0f,18), new Color(0.78f,0.80f,0.77f));
         MakeParkedCar("Village Green Jeep", new Vector3(-82,0.8f,-82), new Color(0.20f,0.38f,0.20f));
+        MakeParkedCar("Coastal Taxi", new Vector3(42,0.8f,18), new Color(0.88f,0.68f,0.12f));
+        MakeParkedCar("Riverside Pickup", new Vector3(-42,0.85f,72), new Color(0.30f,0.38f,0.42f));
+        MakeParkedCar("Airport Service Van", new Vector3(106,0.85f,-60), new Color(0.82f,0.84f,0.80f));
+        MakeCube("City Bus", new Vector3(-55,1.35f,5), new Vector3(3.1f,2.6f,8.5f), new Color(0.72f,0.58f,0.16f));
+        MakeCube("Delivery Truck", new Vector3(56,1.35f,12), new Vector3(2.8f,2.6f,7.0f), new Color(0.48f,0.56f,0.62f));
 
         // Moving traffic on the paved city roads
         for (int i=0;i<4;i++)
@@ -247,13 +252,26 @@ public static class XerathPrototypeBuilder
         shop.transform.position = new Vector3(-8,1.5f,-8);
         shop.transform.localScale = new Vector3(5,3,5);
         shop.GetComponent<Renderer>().material = NewMaterial(new Color(0.78f,0.55f,0.18f));
+        MakeCube("Shop Roof Awning", new Vector3(-8,3.15f,-8), new Vector3(5.8f,0.28f,5.8f), new Color(0.72f,0.12f,0.10f));
+        MakeCube("Shop Sign Board", new Vector3(-8,2.45f,-5.42f), new Vector3(3.8f,0.75f,0.12f), new Color(0.12f,0.32f,0.20f));
+        MakeCube("Shop Door", new Vector3(-8,1.0f,-5.42f), new Vector3(1.15f,2.0f,0.12f), new Color(0.24f,0.15f,0.09f));
+        for(int window=-1;window<=1;window+=2)
+            MakeCube("Shop Display Window "+window, new Vector3(-8+window*1.55f,1.65f,-5.40f), new Vector3(1.05f,1.0f,0.10f), new Color(0.16f,0.34f,0.42f));
         var shopAction = shop.AddComponent<WorldActionTarget>();
         shopAction.actionType = WorldActionTarget.ActionType.Shop;
         shopAction.displayName = "COLLECT 10 COINS";
         shopAction.shopReward = 10;
 
         MakeCube("House Exterior", new Vector3(15,1.5f,-18), new Vector3(10,3,9), new Color(0.68f,0.62f,0.52f));
+        MakeCube("House Roof", new Vector3(15,3.35f,-18), new Vector3(11,0.45f,10), new Color(0.38f,0.18f,0.12f));
+        MakeCube("House Front Window L", new Vector3(12.2f,1.9f,-13.43f), new Vector3(1.5f,1.1f,0.12f), new Color(0.16f,0.30f,0.38f));
+        MakeCube("House Front Window R", new Vector3(17.8f,1.9f,-13.43f), new Vector3(1.5f,1.1f,0.12f), new Color(0.16f,0.30f,0.38f));
         MakeCube("House Interior Floor", new Vector3(80,-0.05f,80), new Vector3(16,0.2f,14), new Color(0.56f,0.43f,0.31f));
+        MakeCube("Interior Bed", new Vector3(76,0.65f,83), new Vector3(3.2f,0.7f,4.2f), new Color(0.40f,0.24f,0.18f));
+        MakeCube("Interior Bed Pillow", new Vector3(76,1.08f,84.4f), new Vector3(2.2f,0.18f,0.8f), new Color(0.78f,0.76f,0.68f));
+        MakeCube("Interior Table", new Vector3(84,0.9f,78), new Vector3(2.4f,0.16f,1.5f), new Color(0.30f,0.18f,0.10f));
+        MakeCube("Interior Table Leg A", new Vector3(83.1f,0.42f,77.5f), new Vector3(0.14f,0.85f,0.14f), new Color(0.20f,0.14f,0.09f));
+        MakeCube("Interior Table Leg B", new Vector3(84.9f,0.42f,77.5f), new Vector3(0.14f,0.85f,0.14f), new Color(0.20f,0.14f,0.09f));
         MakeCube("Interior Back Wall", new Vector3(80,2.2f,87), new Vector3(16,4.5f,0.4f), new Color(0.78f,0.73f,0.62f));
         MakeCube("Interior Left Wall", new Vector3(72,2.2f,80), new Vector3(0.4f,4.5f,14), new Color(0.78f,0.73f,0.62f));
         MakeCube("Interior Right Wall", new Vector3(88,2.2f,80), new Vector3(0.4f,4.5f,14), new Color(0.78f,0.73f,0.62f));
