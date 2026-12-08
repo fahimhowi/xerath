@@ -131,6 +131,35 @@ public static class XerathPrototypeBuilder
         MakeParkedCar("Parked White Van", new Vector3(-24,1.0f,18), new Color(0.78f,0.80f,0.77f));
         MakeParkedCar("Village Green Jeep", new Vector3(-82,0.8f,-82), new Color(0.20f,0.38f,0.20f));
 
+        // Moving traffic on the paved city roads
+        for (int i=0;i<4;i++)
+            MakeTrafficCar("City Traffic East " + i, new Vector3(-88f+i*42f,0.75f,-4.2f), true, 5.2f+i*0.35f, -92f, 92f, -4.2f, new Color(0.16f+0.12f*i,0.24f,0.62f-0.08f*i));
+        for (int i=0;i<3;i++)
+            MakeTrafficCar("City Traffic West " + i, new Vector3(88f-i*55f,0.75f,4.2f), true, -4.8f-i*0.3f, -92f, 92f, 4.2f, new Color(0.62f,0.22f+0.1f*i,0.12f));
+        for (int i=0;i<3;i++)
+            MakeTrafficCar("Main Road Traffic " + i, new Vector3(4.2f,0.75f,-88f+i*72f), false, 4.5f+i*0.4f, -102f, 102f, 4.2f, new Color(0.72f,0.68f,0.55f));
+        for (int i=0;i<3;i++)
+            MakeTrafficCar("Main Road Traffic Reverse " + i, new Vector3(-4.2f,0.75f,88f-i*72f), false, -4.2f-i*0.3f, -102f, 102f, -4.2f, new Color(0.22f,0.48f,0.32f));
+
+        // Pedestrians walking around sidewalks and neighbourhood blocks
+        Vector3[] pedestrianSpawns = {
+            new Vector3(13f,1.1f,-35f), new Vector3(-14f,1.1f,38f),
+            new Vector3(32f,1.1f,26f), new Vector3(-34f,1.1f,-28f),
+            new Vector3(48f,1.1f,-42f), new Vector3(-58f,1.1f,18f)
+        };
+        for (int i=0;i<pedestrianSpawns.Length;i++)
+        {
+            var pedestrian = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            pedestrian.name = "City Pedestrian " + (i+1);
+            pedestrian.transform.position = pedestrianSpawns[i];
+            pedestrian.GetComponent<Renderer>().material = NewMaterial(
+                new Color(0.25f + 0.1f*(i%3), 0.32f + 0.08f*(i%2), 0.42f + 0.06f*(i%3)));
+            var wander = pedestrian.AddComponent<NPCWander>();
+            wander.radius = 9f;
+            wander.speed = 1.1f + 0.15f*(i%3);
+        }
+
+
         var marker = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
         marker.name = "First Mission Marker";
         marker.transform.position = new Vector3(0,0.35f,24);
@@ -228,6 +257,25 @@ public static class XerathPrototypeBuilder
     }
 
 
+
+
+    static void MakeTrafficCar(string name, Vector3 position, bool alongX, float speed,
+        float minBound, float maxBound, float laneOffset, Color bodyColor)
+    {
+        var car = MakeCube(name, position, new Vector3(1.9f,0.75f,3.7f), bodyColor);
+        var cabin = MakeCube(name + " Cabin", position + new Vector3(0f,0.53f,-0.12f),
+            new Vector3(1.48f,0.58f,1.85f), new Color(0.13f,0.18f,0.22f));
+        cabin.transform.SetParent(car.transform, true);
+        var traffic = car.AddComponent<TrafficVehicle>();
+        traffic.alongX = alongX;
+        traffic.speed = speed;
+        traffic.minBound = minBound;
+        traffic.maxBound = maxBound;
+        traffic.laneOffset = laneOffset;
+        car.transform.rotation = alongX
+            ? (speed >= 0 ? Quaternion.identity : Quaternion.Euler(0f,180f,0f))
+            : (speed >= 0 ? Quaternion.Euler(0f,90f,0f) : Quaternion.Euler(0f,-90f,0f));
+    }
 
     static void MakeParkedCar(string name, Vector3 position, Color bodyColor)
     {
