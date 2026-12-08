@@ -10,7 +10,8 @@ public class DayNightCycle : MonoBehaviour
 
     void Update()
     {
-        timeOfDay = (timeOfDay + Time.deltaTime / fullCycleSeconds) % 1f;
+        float cycleDuration = Mathf.Max(1f, fullCycleSeconds);
+        timeOfDay = (timeOfDay + Time.deltaTime / cycleDuration) % 1f;
         float daylight = Mathf.Clamp01(Mathf.Sin(timeOfDay * Mathf.PI));
 
         if (sun)
