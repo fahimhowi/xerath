@@ -59,6 +59,79 @@ jobs:
           grep -RniE "loginWithGoogle|signInWithGoogle|handleGoogle|googleLogin|Continue with Google|Google" extracted/src --include='*.tsx' --include='*.ts' | head -160 || true
           echo "=== END GOOGLE AUTH CONTEXT ==="
 
+
+      - name: Connect native Google sign-in to Firebase Web auth
+        working-directory: extracted
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("src/hooks/useAuthAndSubscription.ts")
+          s = p.read_text(encoding="utf-8")
+          old_import = "  signInWithPopup,\\n"
+          if "  signInWithCredential," not in s:
+              if old_import not in s:
+                  raise SystemExit("Could not locate Firebase auth import; refusing unsafe patch")
+              s = s.replace(old_import, old_import + "  signInWithCredential,\\n", 1)
+          old = "      await signInWithPopup(auth, provider);"
+          new = """      const nativeBridge = (window as Window & {
+                XerathNativeAuth?: { signInWithGoogle: () => void };
+              }).XerathNativeAuth;
+              if (nativeBridge) {
+                await new Promise<void>((resolve, reject) => {
+                  let settled = false;
+                  const cleanup = () => {
+                    window.removeEventListener('xerath-native-auth', onNativeAuth);
+                    window.clearTimeout(timeout);
+                  };
+                  const finishError = (error: Error) => {
+                    if (settled) return;
+                    settled = true;
+                    cleanup();
+                    reject(error);
+                  };
+                  const timeout = window.setTimeout(
+                    () => finishError(new Error('Google sign-in timed out. Please try again.')),
+                    120000,
+                  );
+                  const onNativeAuth = (event: Event) => {
+                    if (settled) return;
+                    const detail = (event as CustomEvent<{
+                      ok?: boolean; error?: string; idToken?: string;
+                    }>).detail;
+                    if (!detail?.ok) {
+                      finishError(new Error(detail?.error || 'Native Google sign-in failed.'));
+                      return;
+                    }
+                    if (!detail.idToken) {
+                      finishError(new Error('Google ID token was not returned by Android.'));
+                      return;
+                    }
+                    settled = true;
+                    cleanup();
+                    const credential = GoogleAuthProvider.credential(detail.idToken);
+                    signInWithCredential(auth, credential).then(() => resolve()).catch(reject);
+                  };
+                  window.addEventListener('xerath-native-auth', onNativeAuth);
+                  try {
+                    nativeBridge.signInWithGoogle();
+                  } catch (error) {
+                    finishError(error instanceof Error ? error : new Error('Could not start Google sign-in.'));
+                  }
+                });
+              } else {
+                await signInWithPopup(auth, provider);
+              }"""
+          if old not in s:
+              if "nativeBridge = (window as Window" not in s:
+                  raise SystemExit("Could not locate Google popup call; refusing unsafe patch")
+          else:
+              s = s.replace(old, new, 1)
+          p.write_text(s, encoding="utf-8")
+          print("Native Android Google bridge now completes Firebase Web SDK authentication.")
+          PY
+
       - name: Build complete Xerath frontend for offline APK packaging
         uses: actions/setup-node@v4
         with:
