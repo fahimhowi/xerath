@@ -9,6 +9,7 @@ public class MobileTouchUI : MonoBehaviour
     public FollowCamera followCamera;
     public CombatSystem combat;
     public ArcadeAircraftController aircraftController;
+    public BoatController boatController;
     public float vehicleUseDistance = 4f;
     bool driving;
     int cameraFinger = -1;
@@ -24,9 +25,11 @@ public class MobileTouchUI : MonoBehaviour
         if (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow)) move.x += 1;
         if (move != Vector2.zero)
         {
-            if (driving && vehicleDrive) vehicleDrive.SetInput(move);
+            if (boatController && boatController.IsBoarded) boatController.SetInput(move);
+            else if (driving && vehicleDrive) vehicleDrive.SetInput(move);
             else hero.SetMove(move);
         }
+        else if (boatController && boatController.IsBoarded) boatController.SetInput(Vector2.zero);
         else if (driving && vehicleDrive) vehicleDrive.SetInput(Vector2.zero);
     }
 
@@ -58,7 +61,8 @@ public class MobileTouchUI : MonoBehaviour
         if (GUI.RepeatButton(new Rect(x + w, y + h + 5, w, h), "▼", style)) move.y = -1;
         if (GUI.RepeatButton(new Rect(x, y + h, w, h), "◀", style)) move.x = -1;
         if (GUI.RepeatButton(new Rect(x + 2*w, y + h, w, h), "▶", style)) move.x = 1;
-        if (driving && vehicleDrive) vehicleDrive.SetInput(move);
+        if (boatController && boatController.IsBoarded) boatController.SetInput(move);
+        else if (driving && vehicleDrive) vehicleDrive.SetInput(move);
         else if (hero) hero.SetMove(move);
 
         float rx = Screen.width - w - pad;
@@ -68,6 +72,8 @@ public class MobileTouchUI : MonoBehaviour
         if (GUI.Button(new Rect(rx, y, w, h), "SAVE", style) && hero) OfflineSave.SavePlayer(hero.transform);
         if (!driving && GUI.Button(new Rect(rx - w - 8, y - h - 7, w, h), "HIT", style) && combat) combat.Attack();
         if (GUI.Button(new Rect(Screen.width * 0.5f - w, Screen.height - h - pad, 2*w, h), "FLY / EXIT", style) && aircraftController) aircraftController.TryBoardOrExit();
+        if (boatController && GUI.Button(new Rect(Screen.width * 0.5f - w, Screen.height - 2*h - pad - 8, 2*w, h), boatController.IsBoarded ? "EXIT BOAT" : "BOARD BOAT", style))
+            boatController.TryBoardOrExit();
 
         bool closeToVehicle = vehicle && hero && Vector3.Distance(vehicle.position, hero.transform.position) <= vehicleUseDistance;
         if (GUI.Button(new Rect(rx - w - 8, y, w, h), driving ? "EXIT" : "DRIVE", style) && (driving || closeToVehicle))
