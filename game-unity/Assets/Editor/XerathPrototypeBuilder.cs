@@ -545,6 +545,8 @@ public static class XerathPrototypeBuilder
         obj.transform.position = position;
         obj.transform.localScale = scale;
         obj.GetComponent<Renderer>().material = NewMaterial(color);
+        if (name.Contains("Water") || name.Contains("Sea"))
+            obj.AddComponent<WaterSurfaceAnimator>();
         return obj;
     }
 
