@@ -97,6 +97,11 @@ public static class XerathPrototypeBuilder
             index++;
         }
 
+        CreateDistrict("Downtown", new Vector3(0,0,0), new Vector3(72,8,72));
+        CreateDistrict("Riverside", new Vector3(0,0,76), new Vector3(225,8,30));
+        CreateDistrict("Village Outskirts", new Vector3(-76,0,-80), new Vector3(92,8,82));
+        CreateDistrict("Coastal Highway", new Vector3(0,0,-112), new Vector3(230,8,22));
+
         var player = GameObject.CreatePrimitive(PrimitiveType.Capsule);
         player.name = "XERATH Player";
         player.transform.position = new Vector3(-3,1.1f,-10);
@@ -258,6 +263,17 @@ public static class XerathPrototypeBuilder
 
 
 
+
+    static void CreateDistrict(string name, Vector3 position, Vector3 size)
+    {
+        var zone = new GameObject("District Zone - " + name);
+        zone.transform.position = position;
+        var trigger = zone.AddComponent<BoxCollider>();
+        trigger.isTrigger = true;
+        trigger.size = size;
+        var district = zone.AddComponent<DistrictZone>();
+        district.districtName = name;
+    }
 
     static void MakeTrafficCar(string name, Vector3 position, bool alongX, float speed,
         float minBound, float maxBound, float laneOffset, Color bodyColor)
