@@ -237,18 +237,18 @@ public static class XerathPrototypeBuilder
         // Signal-aware pedestrian crossings on both sides of the downtown intersection.
         for (int crossing=0;crossing<2;crossing++)
         {
-            float crossingZ = crossing==0 ? -9.5f : 9.5f;
+            float crossingX = crossing==0 ? -9.5f : 9.5f;
             for (int stripe=0;stripe<7;stripe++)
                 MakeCube("Crosswalk Stripe "+crossing+" "+stripe,
-                    new Vector3(-6f+stripe*2f,0.13f,crossingZ), new Vector3(0.85f,0.025f,1.1f), Color.white);
+                    new Vector3(crossingX,0.13f,-6f+stripe*2f), new Vector3(1.1f,0.025f,0.85f), Color.white);
             var crossingNpc = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             crossingNpc.name = "Crosswalk Pedestrian "+crossing;
-            crossingNpc.transform.position = new Vector3(-10f,1.1f,crossingZ);
+            crossingNpc.transform.position = new Vector3(crossingX,1.1f,-10f);
             crossingNpc.GetComponent<Renderer>().material = NewMaterial(new Color(0.72f,0.42f,0.18f));
             var crossingAgent = crossingNpc.AddComponent<PedestrianCrossingAgent>();
             crossingAgent.signal = trafficSignal.GetComponent<CityTrafficSignal>();
-            crossingAgent.pointA = new Vector3(-10f,1.1f,crossingZ);
-            crossingAgent.pointB = new Vector3(10f,1.1f,crossingZ);
+            crossingAgent.pointA = new Vector3(crossingX,1.1f,-10f);
+            crossingAgent.pointB = new Vector3(crossingX,1.1f,10f);
             crossingAgent.walkSpeed = 1.15f;
             crossingNpc.AddComponent<ProceduralCharacterAnimator>();
         }
