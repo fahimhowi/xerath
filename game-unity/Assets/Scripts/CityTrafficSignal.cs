@@ -2,35 +2,55 @@ using UnityEngine;
 
 public class CityTrafficSignal : MonoBehaviour
 {
-    public float phaseDuration = 9f;
+    public float greenDuration = 9f;
+    public float yellowDuration = 2f;
     public bool HorizontalGreen { get; private set; } = true;
-    float phaseTimer;
-    Renderer horizontalLamp;
-    Renderer verticalLamp;
+    public bool VerticalGreen { get; private set; }
+    Renderer horizontalGreenLamp, verticalGreenLamp;
+    Renderer horizontalYellowLamp, verticalYellowLamp;
+    float timer;
+    int phase; // 0 horizontal green, 1 horizontal yellow, 2 vertical green, 3 vertical yellow
 
     void Awake()
     {
-        Transform h = transform.Find("Horizontal Green Lamp");
-        Transform v = transform.Find("Vertical Green Lamp");
-        if (h) horizontalLamp = h.GetComponent<Renderer>();
-        if (v) verticalLamp = v.GetComponent<Renderer>();
-        RefreshLamps();
+        horizontalGreenLamp = FindLamp("Horizontal Green Lamp");
+        verticalGreenLamp = FindLamp("Vertical Green Lamp");
+        horizontalYellowLamp = FindLamp("Horizontal Yellow Lamp");
+        verticalYellowLamp = FindLamp("Vertical Yellow Lamp");
+        ApplyPhase();
+    }
+
+    Renderer FindLamp(string lampName)
+    {
+        Transform item = transform.Find(lampName);
+        return item ? item.GetComponent<Renderer>() : null;
     }
 
     void Update()
     {
-        phaseTimer += Time.deltaTime;
-        if (phaseTimer >= Mathf.Max(2f, phaseDuration))
+        timer += Time.deltaTime;
+        float duration = (phase == 0 || phase == 2) ? Mathf.Max(3f, greenDuration) : Mathf.Max(1f, yellowDuration);
+        if (timer >= duration)
         {
-            phaseTimer = 0f;
-            HorizontalGreen = !HorizontalGreen;
-            RefreshLamps();
+            timer = 0f;
+            phase = (phase + 1) % 4;
+            ApplyPhase();
         }
     }
 
-    void RefreshLamps()
+    void ApplyPhase()
     {
-        if (horizontalLamp) horizontalLamp.material.color = HorizontalGreen ? new Color(0.12f,1f,0.20f) : new Color(0.55f,0.04f,0.03f);
-        if (verticalLamp) verticalLamp.material.color = HorizontalGreen ? new Color(0.55f,0.04f,0.03f) : new Color(0.12f,1f,0.20f);
+        HorizontalGreen = phase == 0;
+        VerticalGreen = phase == 2;
+        SetLamp(horizontalGreenLamp, phase == 0, new Color(0.10f,1f,0.18f));
+        SetLamp(verticalGreenLamp, phase == 2, new Color(0.10f,1f,0.18f));
+        SetLamp(horizontalYellowLamp, phase == 1, new Color(1f,0.72f,0.08f));
+        SetLamp(verticalYellowLamp, phase == 3, new Color(1f,0.72f,0.08f));
+    }
+
+    void SetLamp(Renderer lamp, bool active, Color color)
+    {
+        if (!lamp) return;
+        lamp.material.color = active ? color : new Color(0.16f,0.035f,0.025f);
     }
 }
