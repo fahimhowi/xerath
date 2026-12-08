@@ -60,6 +60,7 @@ public class MobileTouchUI : MonoBehaviour
         if (GUI.RepeatButton(new Rect(x + 2*w, y + h, w, h), "▶", style)) move.x = 1;
         if (driving && vehicleDrive) vehicleDrive.SetInput(move);
         else if (hero) hero.SetMove(move);
+        if (driving && vehicleDrive) vehicleDrive.SetBrake(GUI.RepeatButton(new Rect(rx, y + h + 5, w, h), "BRAKE", style));
 
         float rx = Screen.width - w - pad;
         if (!driving && GUI.Button(new Rect(rx, y + h, w, h), "JUMP", style) && hero) hero.Jump();
