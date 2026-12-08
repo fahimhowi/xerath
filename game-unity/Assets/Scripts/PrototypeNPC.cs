@@ -25,6 +25,8 @@ public class PrototypeNPC : MonoBehaviour
             line = (line + 1) % dialogue.Length;
     }
 
+    public void ResetDialogue() { line = 0; }
+
     void Update()
     {
         transform.Rotate(0f, 12f * Time.deltaTime, 0f, Space.World);
