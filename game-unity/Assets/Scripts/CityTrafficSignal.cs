@@ -6,6 +6,7 @@ public class CityTrafficSignal : MonoBehaviour
     public float yellowDuration = 2f;
     public bool HorizontalGreen { get; private set; } = true;
     public bool VerticalGreen { get; private set; }
+    public bool PedestrianWalkAllowed { get { return phase == 2 || phase == 3; } }
     Renderer horizontalGreenLamp, verticalGreenLamp;
     Renderer horizontalYellowLamp, verticalYellowLamp;
     Renderer horizontalRedLamp, verticalRedLamp;
