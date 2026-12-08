@@ -15,6 +15,9 @@
 - Day/night cycle এবং clear/cloudy/rain weather cycle
 - সমুদ্র উপকূল, বালুকাময় সৈকত, নদী, নদীর পাড় ও ব্রিজ
 - পাকা শহুরে রাস্তা, কাঁচা গ্রামের রাস্তা, roadside trees ও palm trees
+- City building facade: window rows, roof edges; রাস্তার street lights, public benches ও riverside seating
+- উন্নত পরিবেশ props: shop awning/sign/display windows, বাড়ির roof/windows, ঘরের bed/table furniture
+- Parked vehicle variety: taxi, pickup, airport service van, city bus ও delivery truck
 - বিভিন্ন রঙের parked cars, looping city traffic এবং হাঁটাচলা করা pedestrian NPC
 - Downtown, Riverside, Village Outskirts ও Coastal Highway district detection
 - Rafi-র সঙ্গে কথা বলার পরেই mission finish এবং একবারের shop reward
