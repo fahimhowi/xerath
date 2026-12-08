@@ -17,12 +17,15 @@
 ## C. Traffic / NPC
 - [ ] Downtown signal-এর green → yellow → red phase পরীক্ষা করুন।
 - [ ] Horizontal/vertical traffic একসঙ্গে green হয় না নিশ্চিত করুন।
-- [ ] Red/yellow phase-এ traffic intersection-এর আগে থামে কি না দেখুন।
-- [ ] Zebra crossing pedestrian safe phase-এ চলে এবং red phase-এ অপেক্ষা করে কি না দেখুন।
+- [ ] Red/yellow phase-এ traffic stop line-এর আগে থামে কি না দেখুন।
+- [ ] Junction-এ আগে থেকেই থাকা গাড়ি আটকে না থেকে junction clear করে কি না দেখুন।
+- [ ] Zebra crossing pedestrian সঠিকভাবে রাস্তা পার হয় কি না দেখুন।
+- [ ] Horizontal traffic red থাকলে pedestrian crossing শুরু/চালিয়ে যায় এবং horizontal green হলে অপেক্ষা করে কি না দেখুন।
 - [ ] Traffic wrap-around, wheel rotation, weather speed এবং pedestrian night/rain behaviour পরীক্ষা করুন।
 
 ## D. Gameplay
 - [ ] Player movement, jump, camera, rope grapple ও collision।
+- [ ] Camera reference না থাকলে player controller error ছাড়া থামে কি না দেখুন।
 - [ ] গাড়িতে ওঠা/নামা, steering, brake এবং camera target।
 - [ ] নৌকায় ওঠা/নামা, steering ও water animation।
 - [ ] Aircraft arcade boarding/exit ও controls।
