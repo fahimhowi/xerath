@@ -69,11 +69,11 @@ jobs:
           from pathlib import Path
           p = Path("src/hooks/useAuthAndSubscription.ts")
           s = p.read_text(encoding="utf-8")
-          old_import = "  signInWithPopup,\\n"
+          old_import = "  signInWithPopup,\n"
           if "  signInWithCredential," not in s:
               if old_import not in s:
                   raise SystemExit("Could not locate Firebase auth import; refusing unsafe patch")
-              s = s.replace(old_import, old_import + "  signInWithCredential,\\n", 1)
+              s = s.replace(old_import, old_import + "  signInWithCredential,\n", 1)
           old = "      await signInWithPopup(auth, provider);"
           new = """      const nativeBridge = (window as Window & {
                 XerathNativeAuth?: { signInWithGoogle: () => void };
@@ -250,7 +250,7 @@ jobs:
           manifest = Path("extracted/android-project/app/src/main/AndroidManifest.xml")
           m = manifest.read_text(encoding="utf-8")
           if 'android.permission.INTERNET' not in m:
-              m = m.replace('<manifest xmlns:android="http://schemas.android.com/apk/res/android">', '<manifest xmlns:android="http://schemas.android.com/apk/res/android">\\n    <uses-permission android:name="android.permission.INTERNET" />')
+              m = m.replace('<manifest xmlns:android="http://schemas.android.com/apk/res/android">', '<manifest xmlns:android="http://schemas.android.com/apk/res/android">\n    <uses-permission android:name="android.permission.INTERNET" />')
           manifest.write_text(m, encoding="utf-8")
           PY
           TARGET="extracted/android-project/app/src/main/java/com/xerath/keyboard/ui"
