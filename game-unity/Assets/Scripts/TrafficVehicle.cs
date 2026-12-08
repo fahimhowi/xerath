@@ -9,6 +9,7 @@ public class TrafficVehicle : MonoBehaviour
     public float laneOffset = 0f;
     Transform[] wheels;
     public CityWeatherCycle weather;
+    public CityTrafficSignal signal;
     float baseSpeed;
 
     void Start()
@@ -61,6 +62,10 @@ public class TrafficVehicle : MonoBehaviour
         float weatherFactor = weather && weather.IsRaining ? 0.68f : (weather && weather.IsCloudy ? 0.90f : 1f);
         float currentSpeed = baseSpeed * weatherFactor;
         Vector3 p = transform.position;
+        bool redForLane = signal && (alongX ? !signal.HorizontalGreen : signal.HorizontalGreen);
+        float lanePosition = alongX ? p.x : p.z;
+        bool approachingIntersection = Mathf.Abs(lanePosition) < 9f;
+        if (redForLane && approachingIntersection) currentSpeed = 0f;
         p += (alongX ? Vector3.right : Vector3.forward) * currentSpeed * Time.deltaTime;
         float axis = alongX ? p.x : p.z;
         if (currentSpeed >= 0f && axis > maxBound) axis = minBound;
