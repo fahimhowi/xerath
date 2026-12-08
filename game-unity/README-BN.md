@@ -13,6 +13,9 @@
 - Corner shop interaction ও offline coin counter
 - Enter/exit করা যায় এমন ছোট house interior
 - Day/night cycle এবং clear/cloudy/rain weather cycle
+- সমুদ্র উপকূল, বালুকাময় সৈকত, নদী, নদীর পাড় ও ব্রিজ
+- পাকা শহুরে রাস্তা, কাঁচা গ্রামের রাস্তা, roadside trees ও palm trees
+- বিভিন্ন রঙের parked cars, looping city traffic এবং হাঁটাচলা করা pedestrian NPC
 - Offline player position/coin save এবং graphics/FPS cap settings
 
 ## প্রথম Scene তৈরি
@@ -25,6 +28,6 @@ Unity Editor-এ game-unity folder project হিসেবে খুলুন।
 Unity Editor থেকে Android Build Support, SDK/NDK এবং OpenJDK install করে Android platform-এ switch করতে হবে। APK build Unity Editor/Unity build runner ছাড়া সম্পন্ন হয় না। Repository-র পুরোনো native APK workflow Unity project build করে না; সেটি মূল app source-এর জন্য।
 
 ## বর্তমান সীমাবদ্ধতা
-এটি প্রথম gameplay prototype, সম্পূর্ণ open-world release নয়। Buildings ও character এখন placeholder geometry। পরবর্তী ধাপে vehicle physics, proper character/vehicle models, animation, traffic, NPC routines, expanded interiors, mission chains, districts, audio, optimization ও Android build pipeline যোগ হবে।
+এটি প্রথম gameplay prototype, সম্পূর্ণ open-world release নয়। Buildings ও character এখন placeholder geometry। পরবর্তী ধাপে উন্নত vehicle physics, proper character/vehicle models, animation, NPC interaction/routines, expanded interiors, mission chains, districts, audio, optimization ও Android build pipeline যোগ হবে।
 
 120 FPS একটি target cap মাত্র; ফোনের GPU, display refresh rate, heat ও scene complexity অনুযায়ী প্রকৃত FPS কম-বেশি হবে.
