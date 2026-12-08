@@ -116,3 +116,7 @@ Unity Editor থেকে Android Build Support, SDK/NDK এবং OpenJDK insta
 - Scene তৈরির পর builder নিজে থেকেই সেটিকে Unity Build Settings-এর enabled scenes তালিকায় যোগ করে।
 - Android APK বানানোর আগে Unity Hub-এ Android Build Support, Android SDK & NDK Tools এবং OpenJDK ইনস্টল থাকতে হবে।
 - এখনো Unity Editor compile, Play Mode বা Android device build চালানো হয়নি; GitHub-এ থাকা কোডের static review করা হয়েছে।
+
+
+## ফোন থেকে Cloud APK Build
+Unity Build Automation দিয়ে PC ছাড়াই Android APK বানানোর সেটআপ: [CLOUD-BUILD-BN.md](CLOUD-BUILD-BN.md)। Cloud build-এর আগে Dashboard-এ GitHub branch `game/rope-ninja-hero`, project subfolder `game-unity`, Android target এবং Pre-Export Method `XerathCloudBuildPreprocessor.PreExport` সেট করতে হবে। Cloud build এখনো চালানো হয়নি।
