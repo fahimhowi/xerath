@@ -25,6 +25,7 @@ public class WantedSystem : MonoBehaviour
     {
         Level = 0;
         Destroy(policeUnit); Destroy(helicopterUnit); Destroy(armyUnit);
+        policeUnit = null; helicopterUnit = null; armyUnit = null;
     }
 
     void Update()
@@ -47,7 +48,7 @@ public class WantedSystem : MonoBehaviour
             helicopterUnit = MakeResponse("POLICE HELICOPTER", new Color(0.16f,0.22f,0.30f), player.position + new Vector3(0,18,-22), 3.5f);
         if (Level < 4 && helicopterUnit) { Destroy(helicopterUnit); helicopterUnit = null; }
         if (Level >= 5 && !armyUnit)
-            armyUnit = MakeResponse("CITY SECURITY SUPPORT", new Color(0.28f,0.34f,0.24f), player.position + new Vector3(-22,0,-18), 4.2f);
+            armyUnit = MakeResponse("ARMY SUPPORT (STORY EVENT)", new Color(0.28f,0.34f,0.24f), player.position + new Vector3(-22,0,-18), 4.2f);
         if (Level < 5 && armyUnit) { Destroy(armyUnit); armyUnit = null; }
     }
 
@@ -57,7 +58,9 @@ public class WantedSystem : MonoBehaviour
         unit.name = title;
         unit.transform.position = position;
         unit.transform.localScale = title.Contains("HELICOPTER") ? new Vector3(2.4f,0.7f,3.4f) : new Vector3(2f,1f,3.8f);
-        unit.GetComponent<Renderer>().material = new Material(Shader.Find("Standard")) { color = color };
+        Shader shader = Shader.Find("Standard");
+        if (!shader) shader = Shader.Find("Universal Render Pipeline/Lit");
+        unit.GetComponent<Renderer>().material = new Material(shader) { color = color };
         ResponseUnit mover = unit.AddComponent<ResponseUnit>();
         mover.target = player; mover.speed = speed; mover.hover = title.Contains("HELICOPTER");
         return unit;
