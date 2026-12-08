@@ -8,10 +8,12 @@ public class MobileTouchUI : MonoBehaviour
     public PrototypeVehicle vehicleDrive;
     public FollowCamera followCamera;
     public float vehicleUseDistance = 4f;
-    bool driving;\n    int cameraFinger = -1;
+    bool driving;
+    int cameraFinger = -1;
 
     void Update()
     {
+        HandleCameraTouch();
         if (!hero) return;
         Vector2 move = Vector2.zero;
         if (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow)) move.y += 1;
@@ -26,7 +28,21 @@ public class MobileTouchUI : MonoBehaviour
         else if (driving && vehicleDrive) vehicleDrive.SetInput(Vector2.zero);
     }
 
-    void HandleCameraTouch()\n    {\n        if (!followCamera) return;\n        if (Input.touchCount == 0) { cameraFinger = -1; return; }\n        for (int i = 0; i < Input.touchCount; i++)\n        {\n            Touch touch = Input.GetTouch(i);\n            if (touch.phase == TouchPhase.Began && touch.position.x > Screen.width * 0.42f) cameraFinger = touch.fingerId;\n            if (touch.fingerId == cameraFinger && (touch.phase == TouchPhase.Moved || touch.phase == TouchPhase.Stationary))\n                followCamera.RotateCamera(touch.deltaPosition);\n        }\n    }\n\n    void OnGUI()
+    void HandleCameraTouch()
+    {
+        if (!followCamera) return;
+        if (Input.touchCount == 0) { cameraFinger = -1; return; }
+        for (int i = 0; i < Input.touchCount; i++)
+        {
+            Touch touch = Input.GetTouch(i);
+            if (touch.phase == TouchPhase.Began && touch.position.x > Screen.width * 0.42f)
+                cameraFinger = touch.fingerId;
+            if (touch.fingerId == cameraFinger && touch.phase == TouchPhase.Moved)
+                followCamera.RotateCamera(touch.deltaPosition);
+        }
+    }
+
+    void OnGUI()
     {
         float s = Mathf.Clamp(Screen.width / 390f, 0.8f, 1.5f);
         float w = 64f * s, h = 54f * s, pad = 14f * s;
@@ -47,6 +63,7 @@ public class MobileTouchUI : MonoBehaviour
         if (!driving && GUI.Button(new Rect(rx, y + h, w, h), "JUMP", style) && hero) hero.Jump();
         if (!driving && GUI.Button(new Rect(rx - w - 8, y + h, w, h), "ROPE", style) && rope) rope.BeginGrapple();
         if (GUI.Button(new Rect(rx, y, w, h), "SAVE", style) && hero) OfflineSave.SavePlayer(hero.transform);
+
         bool closeToVehicle = vehicle && hero && Vector3.Distance(vehicle.position, hero.transform.position) <= vehicleUseDistance;
         if (GUI.Button(new Rect(rx - w - 8, y, w, h), driving ? "EXIT" : "DRIVE", style) && (driving || closeToVehicle))
         {
@@ -54,7 +71,7 @@ public class MobileTouchUI : MonoBehaviour
             if (vehicleDrive) vehicleDrive.SetInput(Vector2.zero);
             if (hero) hero.GetComponent<Collider>().enabled = !driving;
             if (followCamera) followCamera.target = driving ? vehicle : hero.transform;
-            if (driving && hero) hero.transform.position = vehicle.position + vehicle.right * 2.2f;
+            if (!driving && hero && vehicle) hero.transform.position = vehicle.position + vehicle.right * 2.2f;
         }
 
         GUI.Label(new Rect(pad, pad, 240*s, 28*s), "XERATH  |  COINS: " + OfflineSave.Coins,
