@@ -101,3 +101,11 @@ Unity Editor থেকে Android Build Support, SDK/NDK এবং OpenJDK insta
 - Red/yellow phase-এ সংশ্লিষ্ট lane-এর traffic থামে।
 - Zebra crossing-এর pedestrian-রা নির্দিষ্ট safe signal phase-এ রাস্তা পার হয়।
 - Signal ও crossing-এর source code staticভাবে review করা হয়েছে; Unity compile/Play Mode test এখনো বাকি।
+
+
+## Compile review fixes
+- Traffic গাড়ি red/yellow signal-এ intersection-এর আগে stop line-এ থামে; যারা আগেই junction-এ ঢুকে গেছে তারা সেটি clear করতে পারে।
+- Pedestrian crossing path এখন zebra crossing-এর দিকেই চলে এবং horizontal traffic বন্ধ থাকা walk phase-এ পার হয়।
+- Player camera reference অনুপস্থিত থাকলে movement controller আর null-camera error তৈরি করবে না।
+- World interaction UI-তে player reference অনুপস্থিত থাকলে null access এড়ানো হয়।
+- এগুলো source-level review ও static check; Unity Editor compile বা runtime test হিসেবে গণ্য নয়।
