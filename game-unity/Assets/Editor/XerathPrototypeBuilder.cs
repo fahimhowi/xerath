@@ -140,6 +140,25 @@ public static class XerathPrototypeBuilder
         airportMission.actionType = WorldActionTarget.ActionType.VisitAirport;
         airportMission.displayName = "AIRPORT CHECK-IN";
 
+        // Optional side mission: collect a river parcel and deliver it near the corner shop
+        var riverParcel = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        riverParcel.name = "River Parcel Pickup";
+        riverParcel.transform.position = new Vector3(-31f,0.35f,53f);
+        riverParcel.transform.localScale = new Vector3(1.8f,0.35f,1.8f);
+        riverParcel.GetComponent<Renderer>().material = NewMaterial(new Color(0.10f,0.82f,0.90f));
+        var parcelStartAction = riverParcel.AddComponent<WorldActionTarget>();
+        parcelStartAction.actionType = WorldActionTarget.ActionType.StartRiverDelivery;
+        parcelStartAction.displayName = "ACCEPT RIVER DELIVERY";
+
+        var parcelDrop = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        parcelDrop.name = "River Parcel Drop-off";
+        parcelDrop.transform.position = new Vector3(-2f,0.35f,-16f);
+        parcelDrop.transform.localScale = new Vector3(1.8f,0.35f,1.8f);
+        parcelDrop.GetComponent<Renderer>().material = NewMaterial(new Color(0.20f,0.88f,0.42f));
+        var parcelFinishAction = parcelDrop.AddComponent<WorldActionTarget>();
+        parcelFinishAction.actionType = WorldActionTarget.ActionType.FinishRiverDelivery;
+        parcelFinishAction.displayName = "DELIVER RIVER PARCEL";
+
         CreateDistrict("Airport", new Vector3(72,0,-58), new Vector3(120,10,62));
         CreateDistrict("Downtown", new Vector3(0,0,0), new Vector3(72,8,72));
         CreateDistrict("Riverside", new Vector3(0,0,76), new Vector3(225,8,30));
