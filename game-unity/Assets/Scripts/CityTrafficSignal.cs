@@ -8,6 +8,7 @@ public class CityTrafficSignal : MonoBehaviour
     public bool VerticalGreen { get; private set; }
     Renderer horizontalGreenLamp, verticalGreenLamp;
     Renderer horizontalYellowLamp, verticalYellowLamp;
+    Renderer horizontalRedLamp, verticalRedLamp;
     float timer;
     int phase; // 0 horizontal green, 1 horizontal yellow, 2 vertical green, 3 vertical yellow
 
@@ -17,6 +18,8 @@ public class CityTrafficSignal : MonoBehaviour
         verticalGreenLamp = FindLamp("Vertical Green Lamp");
         horizontalYellowLamp = FindLamp("Horizontal Yellow Lamp");
         verticalYellowLamp = FindLamp("Vertical Yellow Lamp");
+        horizontalRedLamp = FindLamp("Horizontal Red Lamp");
+        verticalRedLamp = FindLamp("Vertical Red Lamp");
         ApplyPhase();
     }
 
@@ -46,6 +49,8 @@ public class CityTrafficSignal : MonoBehaviour
         SetLamp(verticalGreenLamp, phase == 2, new Color(0.10f,1f,0.18f));
         SetLamp(horizontalYellowLamp, phase == 1, new Color(1f,0.72f,0.08f));
         SetLamp(verticalYellowLamp, phase == 3, new Color(1f,0.72f,0.08f));
+        SetLamp(horizontalRedLamp, phase == 2 || phase == 3, new Color(1f,0.06f,0.035f));
+        SetLamp(verticalRedLamp, phase == 0 || phase == 1, new Color(1f,0.06f,0.035f));
     }
 
     void SetLamp(Renderer lamp, bool active, Color color)
