@@ -51,5 +51,7 @@ Unity Editor থেকে Android Build Support, SDK/NDK এবং OpenJDK insta
 - Riverside Motor Boat ও Coastal Fishing Boat: কাছাকাছি গিয়ে BOARD BOAT চাপলে ওঠা যায়; EXIT BOAT দিয়ে নামা যায়।
 - মোবাইলের direction controls দিয়ে নৌকার গতি ও steering নিয়ন্ত্রণ করা যায়।
 - নদী ও সমুদ্রের পানিতে subtle wave animation যোগ হয়েছে।
-- শহরের pedestrian NPC-দের আলাদা নাম ও ছোট dialogue দেওয়া হয়েছে; কাছে গিয়ে TALK করলে কথা বলা যায়।
+- শহরের pedestrian NPC-দের আলাদা নাম ও প্রত্যেকের আলাদা dialogue; TALK button-এ NPC-র নাম দেখা যায়
+- NPC কাছাকাছি player-কে লক্ষ্য করে থামে ও player-এর দিকে ঘোরে; রাতের সময় হাঁটা বন্ধ রেখে বিশ্রাম নেয়
+- Rafi-র dialogue আলাদা; প্রথম mission-এর guide condition পূরণ করতে Rafi-র সঙ্গেই কথা বলতে হবে, অন্য NPC নয়
 - Boat, water ও NPC systems এখনো Unity Editor-এ scene generate করে gameplay test করা হয়নি।
