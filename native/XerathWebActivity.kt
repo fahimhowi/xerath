@@ -114,6 +114,7 @@ class XerathWebActivity : AppCompatActivity() {
                             put("uid", user?.uid ?: "")
                             put("email", user?.email ?: "")
                             put("displayName", user?.displayName ?: "")
+                            put("idToken", idToken)
                         }
                         webView.evaluateJavascript("window.dispatchEvent(new CustomEvent('xerath-native-auth',{detail:$payload}))", null)
                     }
