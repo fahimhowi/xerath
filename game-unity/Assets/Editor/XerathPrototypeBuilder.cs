@@ -109,6 +109,15 @@ public static class XerathPrototypeBuilder
         MakeAircraft("XERATH Passenger Plane", new Vector3(72,1.5f,-53), false);
         MakeAircraft("Airport Helicopter", new Vector3(22,3f,-60), true);
 
+        var airportCheckin = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        airportCheckin.name = "Airport Mission Check-in";
+        airportCheckin.transform.position = new Vector3(94,0.3f,-38);
+        airportCheckin.transform.localScale = new Vector3(2.4f,0.3f,2.4f);
+        airportCheckin.GetComponent<Renderer>().material = NewMaterial(new Color(0.15f,0.78f,0.92f));
+        var airportMission = airportCheckin.AddComponent<WorldActionTarget>();
+        airportMission.actionType = WorldActionTarget.ActionType.VisitAirport;
+        airportMission.displayName = "AIRPORT CHECK-IN";
+
         CreateDistrict("Airport", new Vector3(72,0,-58), new Vector3(120,10,62));
         CreateDistrict("Downtown", new Vector3(0,0,0), new Vector3(72,8,72));
         CreateDistrict("Riverside", new Vector3(0,0,76), new Vector3(225,8,30));
