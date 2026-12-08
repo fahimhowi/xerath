@@ -1,0 +1,22 @@
+name: Export Xerath source archive
+
+on:
+  push:
+    paths:
+      - ".github/workflows/export-source-archive.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Upload source archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: xerath-source-archive
+          path: XERATH-GitHub-Ready.zip
+          if-no-files-found: error
+          retention-days: 1
