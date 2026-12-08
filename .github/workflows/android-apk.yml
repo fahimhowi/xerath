@@ -51,6 +51,7 @@ jobs:
           s = s.replace("process.env.NODE_ENV === 'production' ? VitePWA(", "process.env.NODE_ENV === 'production' && process.env.XERATH_ANDROID_BUILD !== '1' ? VitePWA(")
           p.write_text(s, encoding="utf-8")
           PY
+          npm pkg set 'devDependencies.esbuild=^0.28.0'
           npm install --no-audit --no-fund
           XERATH_ANDROID_BUILD=1 npm run build
           mkdir -p android-project/app/src/main/assets/xerath
