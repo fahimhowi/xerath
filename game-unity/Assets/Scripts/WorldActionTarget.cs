@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class WorldActionTarget : MonoBehaviour
 {
-    public enum ActionType { StartMission, FinishMission, EnterInterior, ExitInterior, Shop }
+    public enum ActionType { StartMission, FinishMission, EnterInterior, ExitInterior, Shop, VisitAirport }
     public ActionType actionType;
     public string displayName = "Interact";
     public Transform destination;
@@ -17,16 +17,28 @@ public class WorldActionTarget : MonoBehaviour
                 PlayerPrefs.SetInt("xerath_mission_active", 1);
                 PlayerPrefs.SetInt("xerath_mission_done", 0);
                 PlayerPrefs.SetInt("xerath_guide_met", 0);
+                PlayerPrefs.SetInt("xerath_mission_stage", 1);
                 PlayerPrefs.Save();
                 break;
             case ActionType.FinishMission:
                 if (PlayerPrefs.GetInt("xerath_mission_active", 0) == 1 &&
-                    PlayerPrefs.GetInt("xerath_guide_met", 0) == 1)
+                    PlayerPrefs.GetInt("xerath_guide_met", 0) == 1 &&
+                    PlayerPrefs.GetInt("xerath_mission_stage", 1) == 1)
+                {
+                    PlayerPrefs.SetInt("xerath_mission_stage", 2);
+                    PlayerPrefs.SetInt("xerath_guide_met", 0);
+                    OfflineSave.AddCoins(100);
+                    PlayerPrefs.Save();
+                }
+                break;
+            case ActionType.VisitAirport:
+                if (PlayerPrefs.GetInt("xerath_mission_active", 0) == 1 &&
+                    PlayerPrefs.GetInt("xerath_mission_stage", 0) == 2)
                 {
                     PlayerPrefs.SetInt("xerath_mission_active", 0);
                     PlayerPrefs.SetInt("xerath_mission_done", 1);
-                    PlayerPrefs.SetInt("xerath_guide_met", 0);
-                    OfflineSave.AddCoins(100);
+                    PlayerPrefs.SetInt("xerath_mission_stage", 3);
+                    OfflineSave.AddCoins(150);
                     PlayerPrefs.Save();
                 }
                 break;
