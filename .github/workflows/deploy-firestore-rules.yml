@@ -2,6 +2,12 @@ name: Deploy Xerath Firestore Rules
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/deploy-firestore-rules.yml'
+      - 'native/firestore-native-rules.txt'
 
 permissions:
   contents: read
