@@ -1,0 +1,23 @@
+// Add this block INSIDE the existing match /databases/{database}/documents block.
+// It deliberately scopes native chat data to the authenticated, verified owner.
+// Keep the existing global deny rule and all existing collection rules unchanged.
+match /users/{userId}/nativeChats/{chatId} {
+  allow read: if request.auth != null
+    && request.auth.token.email_verified == true
+    && request.auth.uid == userId;
+
+  allow create: if request.auth != null
+    && request.auth.token.email_verified == true
+    && request.auth.uid == userId
+    && request.resource.data.keys().hasOnly(['role', 'content', 'createdAt'])
+    && request.resource.data.keys().hasAll(['role', 'content', 'createdAt'])
+    && request.resource.data.role in ['user', 'assistant']
+    && request.resource.data.content is string
+    && request.resource.data.content.size() >= 1
+    && request.resource.data.content.size() <= 10000
+    && request.resource.data.createdAt == request.time;
+
+  allow update, delete: if request.auth != null
+    && request.auth.token.email_verified == true
+    && request.auth.uid == userId;
+}
