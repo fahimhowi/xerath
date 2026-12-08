@@ -16,6 +16,8 @@
 - সমুদ্র উপকূল, বালুকাময় সৈকত, নদী, নদীর পাড় ও ব্রিজ
 - পাকা শহুরে রাস্তা, কাঁচা গ্রামের রাস্তা, roadside trees ও palm trees
 - বিভিন্ন রঙের parked cars, looping city traffic এবং হাঁটাচলা করা pedestrian NPC
+- Downtown, Riverside, Village Outskirts ও Coastal Highway district detection
+- Rafi-র সঙ্গে কথা বলার পরেই mission finish এবং একবারের shop reward
 - Offline player position/coin save এবং graphics/FPS cap settings
 
 ## প্রথম Scene তৈরি
