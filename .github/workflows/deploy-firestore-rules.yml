@@ -110,6 +110,6 @@ jobs:
         run: |
           set -euo pipefail
           firebase deploy \
-            --only "firestore:${FIRESTORE_DATABASE_ID}:rules" \
+            --only "firestore:${FIRESTORE_DATABASE_ID}" \
             --project "${FIREBASE_PROJECT_ID}" \
             --non-interactive
