@@ -573,9 +573,16 @@ public static class XerathPrototypeBuilder
         yellow.transform.localScale = Vector3.one*0.32f;
         yellow.GetComponent<Renderer>().material = NewMaterial(new Color(0.16f,0.035f,0.025f));
         yellow.transform.SetParent(controller,true);
+        var red = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        red.name = horizontal ? "Horizontal Red Lamp" : "Vertical Red Lamp";
+        red.transform.position = position+new Vector3(0f,3.35f,0.27f);
+        red.transform.localScale = Vector3.one*0.32f;
+        red.GetComponent<Renderer>().material = NewMaterial(new Color(1f,0.06f,0.035f));
+        red.transform.SetParent(controller,true);
         foreach (var col in housing.GetComponentsInChildren<Collider>()) col.enabled = false;
         foreach (var col in lamp.GetComponentsInChildren<Collider>()) col.enabled = false;
         foreach (var col in yellow.GetComponentsInChildren<Collider>()) col.enabled = false;
+        foreach (var col in red.GetComponentsInChildren<Collider>()) col.enabled = false;
     }
 
     static void MakeTrafficCar(string name, Vector3 position, bool alongX, float speed,
