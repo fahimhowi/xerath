@@ -36,6 +36,28 @@ jobs:
           curl --fail --location --retry 3 https://raw.githubusercontent.com/fahimhowi/xerath/main/native/XerathWebActivity.kt --output "$TARGET"
           echo "Native Android UI applied; AI Studio UI is not displayed."
 
+      - name: Add Firebase Authentication and Firestore SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("extracted/android-project/app/build.gradle.kts")
+          s = p.read_text(encoding="utf-8")
+          marker = 'dependencies {'
+          firebase = 'dependencies {\n    implementation(platform("com.google.firebase:firebase-bom:33.7.0"))\n    implementation("com.google.firebase:firebase-auth")\n    implementation("com.google.firebase:firebase-firestore")'
+          if 'com.google.firebase:firebase-auth' not in s:
+              s = s.replace(marker, firebase, 1)
+          p.write_text(s, encoding="utf-8")
+          manifest = Path("extracted/android-project/app/src/main/AndroidManifest.xml")
+          m = manifest.read_text(encoding="utf-8")
+          if 'android.permission.INTERNET' not in m:
+              m = m.replace('<manifest xmlns:android="http://schemas.android.com/apk/res/android">', '<manifest xmlns:android="http://schemas.android.com/apk/res/android">\\n    <uses-permission android:name="android.permission.INTERNET" />')
+          manifest.write_text(m, encoding="utf-8")
+          PY
+          TARGET="extracted/android-project/app/src/main/java/com/xerath/keyboard/ui"
+          curl --fail --location --retry 3 https://raw.githubusercontent.com/fahimhowi/xerath/main/native/XerathFirebase.kt --output "$TARGET/XerathFirebase.kt"
+
       - name: Fix Kotlin compiler compatibility
         shell: bash
         run: |
