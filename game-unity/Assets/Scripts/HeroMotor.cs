@@ -37,7 +37,9 @@ public class HeroMotor : MonoBehaviour
 
     void FixedUpdate()
     {
-        Transform cam = cameraPivot ? cameraPivot : Camera.main.transform;
+        Camera mainCamera = Camera.main;
+        Transform cam = cameraPivot ? cameraPivot : (mainCamera ? mainCamera.transform : null);
+        if (!cam) { body.velocity = new Vector3(0f, body.velocity.y, 0f); jumpQueued = false; return; }
         Vector3 forward = cam.forward; forward.y = 0; forward.Normalize();
         Vector3 right = cam.right; right.y = 0; right.Normalize();
         Vector3 direction = forward * moveInput.y + right * moveInput.x;
