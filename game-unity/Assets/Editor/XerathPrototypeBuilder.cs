@@ -97,6 +97,19 @@ public static class XerathPrototypeBuilder
             index++;
         }
 
+        // Airport district, runway, terminal, hangar and helipad
+        MakeCube("Airport Runway", new Vector3(72,0.04f,-76), new Vector3(112,0.16f,15), new Color(0.16f,0.17f,0.18f));
+        for (int i=-5;i<=5;i++)
+            MakeCube("Runway Center Mark " + i, new Vector3(72+i*9,0.14f,-76), new Vector3(4.2f,0.025f,0.22f), Color.white);
+        MakeCube("Airport Terminal", new Vector3(94,2.2f,-48), new Vector3(24,4.4f,13), new Color(0.62f,0.69f,0.72f));
+        MakeCube("Aircraft Hangar", new Vector3(37,3.4f,-48), new Vector3(22,6.8f,18), new Color(0.46f,0.50f,0.53f));
+        MakeCube("Airport Apron", new Vector3(68,0.02f,-53), new Vector3(75,0.12f,22), new Color(0.31f,0.33f,0.34f));
+        MakeCube("Helipad", new Vector3(22,0.08f,-60), new Vector3(17,0.18f,17), new Color(0.22f,0.24f,0.25f));
+        MakeCube("Helipad H", new Vector3(22,0.19f,-60), new Vector3(5,0.025f,0.8f), Color.white);
+        MakeAircraft("XERATH Passenger Plane", new Vector3(72,1.5f,-53), false);
+        MakeAircraft("Airport Helicopter", new Vector3(22,3f,-60), true);
+
+        CreateDistrict("Airport", new Vector3(72,0,-58), new Vector3(120,10,62));
         CreateDistrict("Downtown", new Vector3(0,0,0), new Vector3(72,8,72));
         CreateDistrict("Riverside", new Vector3(0,0,76), new Vector3(225,8,30));
         CreateDistrict("Village Outskirts", new Vector3(-76,0,-80), new Vector3(92,8,82));
@@ -246,6 +259,9 @@ public static class XerathPrototypeBuilder
 
         var manager = new GameObject("XERATH Systems");
         manager.AddComponent<GraphicsSettingsManager>();
+        var wanted = manager.AddComponent<WantedSystem>();
+        wanted.player = player.transform;
+        manager.AddComponent<LifeSystem>();
         var controls = manager.AddComponent<MobileTouchUI>();
         controls.hero = motor;
         controls.rope = grapple;
@@ -263,6 +279,30 @@ public static class XerathPrototypeBuilder
 
 
 
+
+    static void MakeAircraft(string name, Vector3 position, bool helicopter)
+    {
+        var root = new GameObject(name);
+        root.transform.position = position;
+        var body = MakeCube(name + " Fuselage", position, helicopter ? new Vector3(1.2f,0.8f,3.0f) : new Vector3(2.3f,1.2f,8.5f), new Color(0.72f,0.74f,0.76f));
+        body.transform.SetParent(root.transform, true);
+        var wing = MakeCube(name + " Wing", position + new Vector3(0,0.15f,0), helicopter ? new Vector3(4.5f,0.12f,0.55f) : new Vector3(12f,0.18f,1.5f), new Color(0.55f,0.58f,0.60f));
+        wing.transform.SetParent(root.transform, true);
+        if (helicopter)
+        {
+            var rotor = MakeCube(name + " Rotor", position + new Vector3(0,0.75f,0), new Vector3(5f,0.08f,0.16f), Color.black);
+            rotor.transform.SetParent(root.transform, true);
+        }
+        else
+        {
+            var tail = MakeCube(name + " Tail", position + new Vector3(0,0.8f,-3.2f), new Vector3(0.25f,1.2f,1.1f), new Color(0.42f,0.46f,0.50f));
+            tail.transform.SetParent(root.transform, true);
+        }
+        foreach (var col in root.GetComponentsInChildren<Collider>()) col.enabled = false;
+        var patrol = root.AddComponent<AircraftPatrol>();
+        patrol.radius = helicopter ? 7f : 13f;
+        patrol.speed = helicopter ? 0.14f : 0.08f;
+    }
 
     static void CreateDistrict(string name, Vector3 position, Vector3 size)
     {
