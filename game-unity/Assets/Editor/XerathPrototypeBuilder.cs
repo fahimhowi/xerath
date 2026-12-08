@@ -127,6 +127,9 @@ public static class XerathPrototypeBuilder
         car.AddComponent<Rigidbody>();
         var vehicleDrive = car.AddComponent<PrototypeVehicle>();
         MakeCube("Car Roof", new Vector3(7,1.65f,-8.1f), new Vector3(1.65f,0.55f,2.0f), new Color(0.18f,0.22f,0.26f));
+        MakeParkedCar("Parked Blue Car", new Vector3(24,0.8f,-22), new Color(0.10f,0.28f,0.68f));
+        MakeParkedCar("Parked White Van", new Vector3(-24,1.0f,18), new Color(0.78f,0.80f,0.77f));
+        MakeParkedCar("Village Green Jeep", new Vector3(-82,0.8f,-82), new Color(0.20f,0.38f,0.20f));
 
         var marker = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
         marker.name = "First Mission Marker";
@@ -224,6 +227,26 @@ public static class XerathPrototypeBuilder
         Debug.Log("XERATH prototype scene created. Open Assets/Scenes/XerathCityPrototype.unity and press Play.");
     }
 
+
+
+    static void MakeParkedCar(string name, Vector3 position, Color bodyColor)
+    {
+        var body = MakeCube(name + " Body", position, new Vector3(2.1f,0.85f,4.0f), bodyColor);
+        var roof = MakeCube(name + " Cabin", position + new Vector3(0,0.62f,-0.15f),
+            new Vector3(1.65f,0.62f,2.05f), new Color(0.16f,0.21f,0.25f));
+        for (int side=-1; side<=1; side+=2)
+        for (int axle=-1; axle<=1; axle+=2)
+        {
+            var wheel = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            wheel.name = name + " Wheel";
+            wheel.transform.position = position + new Vector3(side*1.08f,-0.18f,axle*1.28f);
+            wheel.transform.rotation = Quaternion.Euler(0,0,90);
+            wheel.transform.localScale = new Vector3(0.72f,0.22f,0.72f);
+            wheel.GetComponent<Renderer>().material = NewMaterial(new Color(0.055f,0.06f,0.065f));
+        }
+        MakeCube(name + " Front Lights", position + new Vector3(0,0.08f,2.02f),
+            new Vector3(1.25f,0.18f,0.06f), new Color(0.92f,0.88f,0.65f));
+    }
 
     static void MakeTree(string name, Vector3 position, float scale)
     {
