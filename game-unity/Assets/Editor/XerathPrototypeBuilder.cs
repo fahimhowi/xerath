@@ -133,6 +133,7 @@ public static class XerathPrototypeBuilder
         rb.constraints = RigidbodyConstraints.FreezeRotationX | RigidbodyConstraints.FreezeRotationZ;
         rb.interpolation = RigidbodyInterpolation.Interpolate;
         var motor = player.AddComponent<HeroMotor>();
+        player.AddComponent<ProceduralCharacterAnimator>().playerControlled = true;
         var ropeLine = player.AddComponent<LineRenderer>();
         ropeLine.startWidth = 0.075f;
         ropeLine.endWidth = 0.035f;
@@ -184,6 +185,7 @@ public static class XerathPrototypeBuilder
             var wander = pedestrian.AddComponent<NPCWander>();
             wander.radius = 9f;
             wander.speed = 1.1f + 0.15f*(i%3);
+            pedestrian.AddComponent<ProceduralCharacterAnimator>();
         }
 
 
@@ -211,6 +213,7 @@ public static class XerathPrototypeBuilder
         guide.transform.position = new Vector3(-45,1.1f,35);
         guide.GetComponent<Renderer>().material = NewMaterial(new Color(0.12f,0.62f,0.42f));
         guide.AddComponent<PrototypeNPC>();
+        guide.AddComponent<ProceduralCharacterAnimator>();
 
         var finishMarker = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
         finishMarker.name = "Guide Mission Finish";
