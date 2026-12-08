@@ -29,6 +29,8 @@ jobs:
     steps:
       - name: Checkout repository files
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Download original Xerath project
         shell: bash
