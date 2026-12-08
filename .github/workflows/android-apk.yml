@@ -156,6 +156,8 @@ jobs:
 
       - name: Set up Android SDK Build Tools
         uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
 
       - name: Install apksigner
         shell: bash
