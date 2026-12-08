@@ -66,7 +66,7 @@ public class WorldGameplayUI : MonoBehaviour
 
         bool active = PlayerPrefs.GetInt("xerath_mission_active", 0) == 1;
         bool done = PlayerPrefs.GetInt("xerath_mission_done", 0) == 1;
-        string objective = active ? (PlayerPrefs.GetInt("xerath_guide_met", 0) == 1 ? "Mission: Reach the green marker" : "Mission: Talk to Rafi the city guide") : (done ? "Mission complete! +100 coins" : "Mission: Find the golden marker");
+        int stage = PlayerPrefs.GetInt("xerath_mission_stage", 0);\n        string objective = active ? (stage == 2 ? "Mission 2: Check in at the Airport" : (PlayerPrefs.GetInt("xerath_guide_met", 0) == 1 ? "Mission 1: Reach the green marker" : "Mission 1: Talk to Rafi the city guide")) : (done ? "Story chapter complete! +250 coins" : "Mission: Find the golden marker");
         GUI.Label(new Rect(12, 70 * scale, Screen.width - 24, 30 * scale), objective, label);
         GUI.Label(new Rect(12, 98 * scale, Screen.width - 24, 26 * scale), "DISTRICT: " + DistrictZone.CurrentDistrict, label);
         if (GUI.Button(new Rect(Screen.width - 142, 106, 130, 36), showFullMap ? "CLOSE MAP" : "FULL MAP"))
