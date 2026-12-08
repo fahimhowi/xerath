@@ -41,6 +41,7 @@ public class MobileTouchUI : MonoBehaviour
         }
         else if (ActiveBoat) ActiveBoat.SetInput(Vector2.zero);
         else if (driving && vehicleDrive) vehicleDrive.SetInput(Vector2.zero);
+        else hero.SetMove(Vector2.zero);
     }
 
     void HandleCameraTouch()
