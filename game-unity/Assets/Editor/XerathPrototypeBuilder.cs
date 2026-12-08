@@ -346,6 +346,7 @@ public static class XerathPrototypeBuilder
             boat.followCamera = follow;
         }
         controls.aircraftController = aircraftController;
+        controls.boats = boats;
         controls.hero = motor;
         controls.rope = grapple;
         controls.vehicle = car.transform;
