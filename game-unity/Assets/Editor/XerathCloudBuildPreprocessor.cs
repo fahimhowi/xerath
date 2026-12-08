@@ -1,27 +1,21 @@
 using System.IO;
 using UnityEditor;
-using UnityEditor.Build;
-using UnityEditor.Build.Reporting;
 using UnityEngine;
 
-public sealed class XerathCloudBuildPreprocessor : IPreprocessBuildWithReport
+public static class XerathCloudBuildPreprocessor
 {
     const string ScenePath = "Assets/Scenes/XerathCityPrototype.unity";
 
-    public int callbackOrder => -1000;
-
-    public void OnPreprocessBuild(BuildReport report)
+    // Configure this method as the Unity Build Automation Pre-Export Method.
+    public static void PreExport()
     {
-        if (report == null)
-            throw new BuildFailedException("XERATH build report is missing.");
-
-        // Generate the latest playable scene on the cloud builder.
+        // Generate the latest playable scene before Unity exports the Android player.
         XerathPrototypeBuilder.Build();
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
 
         if (!File.Exists(ScenePath))
-            throw new BuildFailedException("XERATH scene generation failed: " + ScenePath);
+            throw new System.Exception("XERATH scene generation failed: " + ScenePath);
 
         bool sceneEnabled = false;
         foreach (EditorBuildSettingsScene scene in EditorBuildSettings.scenes)
@@ -34,7 +28,7 @@ public sealed class XerathCloudBuildPreprocessor : IPreprocessBuildWithReport
         }
 
         if (!sceneEnabled)
-            throw new BuildFailedException("XERATH scene was not enabled in Build Settings.");
+            throw new System.Exception("XERATH scene was not enabled in Build Settings.");
 
         PlayerSettings.productName = "XERATH";
         PlayerSettings.SetApplicationIdentifier(
@@ -42,6 +36,6 @@ public sealed class XerathCloudBuildPreprocessor : IPreprocessBuildWithReport
             "com.fahimhowi.xerathgame");
         PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
 
-        Debug.Log("XERATH cloud build preflight completed. Scene: " + ScenePath);
+        Debug.Log("XERATH cloud pre-export completed. Scene: " + ScenePath);
     }
 }
