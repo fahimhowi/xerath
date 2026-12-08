@@ -302,11 +302,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$HOME/.android"
-          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
-            test -n "$ANDROID_KEYSTORE_BASE64" || { echo "Missing ANDROID_KEYSTORE_BASE64 repository secret"; exit 1; }
-            test -n "$ANDROID_KEYSTORE_PASSWORD" || { echo "Missing ANDROID_KEYSTORE_PASSWORD repository secret"; exit 1; }
-            test -n "$ANDROID_KEY_ALIAS" || { echo "Missing ANDROID_KEY_ALIAS repository secret"; exit 1; }
-            test -n "$ANDROID_KEY_PASSWORD" || { echo "Missing ANDROID_KEY_PASSWORD repository secret"; exit 1; }
+          if [[ -n "$ANDROID_KEYSTORE_BASE64" && -n "$ANDROID_KEYSTORE_PASSWORD" && -n "$ANDROID_KEY_ALIAS" && -n "$ANDROID_KEY_PASSWORD" ]]; then
+            echo "Using persistent Xerath signing keystore."
             printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$GITHUB_WORKSPACE/xerath-release.jks"
             test -s "$GITHUB_WORKSPACE/xerath-release.jks"
             echo "ANDROID_KEYSTORE_PATH=$GITHUB_WORKSPACE/xerath-release.jks" >> "$GITHUB_ENV"
@@ -323,22 +320,26 @@ jobs:
                   }
               }
           '''
-          if "create(\"xerathRelease\")" not in s:
-              s = s.replace("android {", "android {\n    " + block, 1)
+          if 'create("xerathRelease")' not in s:
+              s = s.replace("android {", "android {\\n    " + block, 1)
           s = s.replace('signingConfig = signingConfigs.getByName("debug")',
                         'signingConfig = signingConfigs.getByName("xerathRelease")')
           if 'signingConfig = signingConfigs.getByName("xerathRelease")' not in s:
-              s = s.replace("release {", 'release {\n            signingConfig = signingConfigs.getByName("xerathRelease")', 1)
+              s = s.replace("release {", 'release {\\n            signingConfig = signingConfigs.getByName("xerathRelease")', 1)
           p.write_text(s, encoding="utf-8")
           PY
+          elif [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            echo "Release tags require the four persistent Android signing secrets." >&2
+            exit 1
           else
+            echo "WARNING: Persistent signing secrets are not configured; this build uses temporary debug signing."
             cp debug.keystore "$HOME/.android/debug.keystore"
             python3 - <<'PY'
           from pathlib import Path
           p = Path("android-project/app/build.gradle.kts")
           s = p.read_text(encoding="utf-8")
           if 'signingConfig = signingConfigs.getByName("debug")' not in s:
-              s = s.replace("release {", 'release {\n            signingConfig = signingConfigs.getByName("debug")', 1)
+              s = s.replace("release {", 'release {\\n            signingConfig = signingConfigs.getByName("debug")', 1)
           p.write_text(s, encoding="utf-8")
           PY
           fi
