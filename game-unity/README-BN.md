@@ -109,3 +109,10 @@ Unity Editor থেকে Android Build Support, SDK/NDK এবং OpenJDK insta
 - Player camera reference অনুপস্থিত থাকলে movement controller আর null-camera error তৈরি করবে না।
 - World interaction UI-তে player reference অনুপস্থিত থাকলে null access এড়ানো হয়।
 - এগুলো source-level review ও static check; Unity Editor compile বা runtime test হিসেবে গণ্য নয়।
+
+
+## Android build preparation
+- Unity Editor-এ `XERATH > Build First Playable City Scene` চালালে `Assets/Scenes/XerathCityPrototype.unity` তৈরি হবে।
+- Scene তৈরির পর builder নিজে থেকেই সেটিকে Unity Build Settings-এর enabled scenes তালিকায় যোগ করে।
+- Android APK বানানোর আগে Unity Hub-এ Android Build Support, Android SDK & NDK Tools এবং OpenJDK ইনস্টল থাকতে হবে।
+- এখনো Unity Editor compile, Play Mode বা Android device build চালানো হয়নি; GitHub-এ থাকা কোডের static review করা হয়েছে।
