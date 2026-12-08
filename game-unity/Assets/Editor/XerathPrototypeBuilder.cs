@@ -22,6 +22,10 @@ public static class XerathPrototypeBuilder
         light.type = LightType.Directional;
         light.intensity = 1.15f;
         sun.transform.rotation = Quaternion.Euler(48f, -32f, 0f);
+        var dayNight = sun.AddComponent<DayNightCycle>();
+        dayNight.sun = light;
+        var weather = sun.AddComponent<CityWeatherCycle>();
+        weather.sun = light;
 
         MakeCube("Island Ground", new Vector3(0,-0.6f,0), new Vector3(260,1,260), new Color(0.24f,0.42f,0.27f));
         MakeCube("Main Road", new Vector3(0,-0.05f,0), new Vector3(16,0.12f,220), new Color(0.12f,0.13f,0.15f));
