@@ -463,6 +463,7 @@ public static class XerathPrototypeBuilder
         light.range = 10f;
         light.intensity = 0.75f;
         light.color = new Color(1f,0.82f,0.58f);
+        lamp.AddComponent<StreetLightController>();
     }
 
     static void MakeBench(string name, Vector3 position, float rotation)
