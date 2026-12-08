@@ -273,8 +273,8 @@ public static class XerathPrototypeBuilder
         traffic.maxBound = maxBound;
         traffic.laneOffset = laneOffset;
         car.transform.rotation = alongX
-            ? (speed >= 0 ? Quaternion.identity : Quaternion.Euler(0f,180f,0f))
-            : (speed >= 0 ? Quaternion.Euler(0f,90f,0f) : Quaternion.Euler(0f,-90f,0f));
+            ? (speed >= 0 ? Quaternion.Euler(0f,90f,0f) : Quaternion.Euler(0f,-90f,0f))
+            : (speed >= 0 ? Quaternion.identity : Quaternion.Euler(0f,180f,0f));
     }
 
     static void MakeParkedCar(string name, Vector3 position, Color bodyColor)
