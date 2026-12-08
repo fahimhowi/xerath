@@ -107,7 +107,11 @@ public class MobileTouchUI : MonoBehaviour
         {
             driving = !driving;
             if (vehicleDrive) { vehicleDrive.SetInput(Vector2.zero); vehicleDrive.SetBrake(false); }
-            if (hero) hero.GetComponent<Collider>().enabled = !driving;
+            if (hero)
+            {
+                Collider playerCollider = hero.GetComponent<Collider>();
+                if (playerCollider) playerCollider.enabled = !driving;
+            }
             if (followCamera) followCamera.target = driving ? vehicle : hero.transform;
             if (!driving && hero && vehicle) hero.transform.position = vehicle.position + vehicle.right * 2.2f;
         }
