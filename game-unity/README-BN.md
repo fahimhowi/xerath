@@ -45,3 +45,11 @@ Unity Editor থেকে Android Build Support, SDK/NDK এবং OpenJDK insta
 এটি একত্রিত প্রথম gameplay prototype, সম্পূর্ণ open-world release নয়। Buildings, aircraft, responders ও character এখন placeholder geometry; combat-ও শুধু practice-target melee prototype—সম্পূর্ণ combat/weapon system নয়। Aircraft flight এখন arcade prototype; বাস্তবসম্মত flight physics নয়। উন্নত police AI, map streaming ও district map detail, polished character/vehicle models, advanced animation, আরও story chapters, audio, optimization ও Android build pipeline এখনও বাকি। Unity Editor-এ project খুলে scene generate এবং Play mode test না করা পর্যন্ত C# compile/runtime সঠিক হয়েছে বলে নিশ্চিত করা যাচ্ছে না।
 
 120 FPS একটি target cap মাত্র; ফোনের GPU, display refresh rate, heat ও scene complexity অনুযায়ী প্রকৃত FPS কম-বেশি হবে.
+
+
+## নতুন নদী, সমুদ্র ও NPC আপডেট
+- Riverside Motor Boat ও Coastal Fishing Boat: কাছাকাছি গিয়ে BOARD BOAT চাপলে ওঠা যায়; EXIT BOAT দিয়ে নামা যায়।
+- মোবাইলের direction controls দিয়ে নৌকার গতি ও steering নিয়ন্ত্রণ করা যায়।
+- নদী ও সমুদ্রের পানিতে subtle wave animation যোগ হয়েছে।
+- শহরের pedestrian NPC-দের আলাদা নাম ও ছোট dialogue দেওয়া হয়েছে; কাছে গিয়ে TALK করলে কথা বলা যায়।
+- Boat, water ও NPC systems এখনো Unity Editor-এ scene generate করে gameplay test করা হয়নি।
