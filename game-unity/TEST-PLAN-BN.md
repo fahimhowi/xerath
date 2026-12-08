@@ -20,11 +20,13 @@
 - [ ] Red/yellow phase-এ traffic stop line-এর আগে থামে কি না দেখুন।
 - [ ] Junction-এ আগে থেকেই থাকা গাড়ি আটকে না থেকে junction clear করে কি না দেখুন।
 - [ ] Zebra crossing pedestrian সঠিকভাবে রাস্তা পার হয় কি না দেখুন।
+- [ ] পার হওয়া শুরু করার পর signal বদলালেও pedestrian রাস্তার মাঝখানে আটকে না থেকে অপর পাশে পৌঁছায় কি না দেখুন।
 - [ ] Horizontal traffic red থাকলে pedestrian crossing শুরু/চালিয়ে যায় এবং horizontal green হলে অপেক্ষা করে কি না দেখুন।
 - [ ] Traffic wrap-around, wheel rotation, weather speed এবং pedestrian night/rain behaviour পরীক্ষা করুন।
 
 ## D. Gameplay
 - [ ] Player movement, jump, camera, rope grapple ও collision।
+- [ ] Keyboard input ছেড়ে দিলে player movement থামে কি না দেখুন।
 - [ ] Camera reference না থাকলে player controller error ছাড়া থামে কি না দেখুন।
 - [ ] গাড়িতে ওঠা/নামা, steering, brake এবং camera target।
 - [ ] নৌকায় ওঠা/নামা, steering ও water animation।
