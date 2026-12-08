@@ -1,0 +1,39 @@
+using UnityEngine;
+
+public class CityWeatherCycle : MonoBehaviour
+{
+    public Light sun;
+    public ParticleSystem rain;
+    public float changeEverySeconds = 180f;
+    float timer;
+    int weatherIndex;
+
+    void Start() { ApplyWeather(); }
+
+    void Update()
+    {
+        timer += Time.deltaTime;
+        if (timer >= changeEverySeconds)
+        {
+            timer = 0f;
+            weatherIndex = (weatherIndex + 1) % 3;
+            ApplyWeather();
+        }
+    }
+
+    void ApplyWeather()
+    {
+        bool rainy = weatherIndex == 2;
+        bool cloudy = weatherIndex == 1;
+        RenderSettings.fogDensity = rainy ? 0.012f : (cloudy ? 0.006f : 0.0035f);
+        RenderSettings.fogColor = rainy
+            ? new Color(0.36f, 0.42f, 0.49f)
+            : (cloudy ? new Color(0.55f, 0.60f, 0.66f) : new Color(0.68f, 0.75f, 0.82f));
+        if (sun) sun.intensity = rainy ? 0.55f : (cloudy ? 0.8f : 1.15f);
+        if (rain)
+        {
+            var emission = rain.emission;
+            emission.enabled = rainy;
+        }
+    }
+}
