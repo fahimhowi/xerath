@@ -44,9 +44,10 @@ public class XerathCloudBuildPreprocessor : IPreprocessBuildWithReport
     // Optional Unity Build Automation Pre-Export Method.
     public static void PreExport()
     {
-        if (!IsSceneReady())
-            XerathPrototypeBuilder.Build();
-
+        // Always regenerate the full prototype scene from the committed builder.
+        // The repository also contains a valid starter scene so Build Settings
+        // never begins with an empty scene list.
+        XerathPrototypeBuilder.Build();
         FinalizeBuildSetup();
     }
 
