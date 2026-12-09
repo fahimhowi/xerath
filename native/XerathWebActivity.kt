@@ -78,8 +78,8 @@ class XerathWebActivity : AppCompatActivity() {
                     view: WebView?,
                     request: WebResourceRequest
                 ): Boolean {
-                    val host = request.url.host.orEmpty()
-                    return !(request.url.scheme == "http" && host == "127.0.0.1" && request.url.port == 3000)
+                    return !(request.url.scheme == "https" &&
+                        request.url.host == "appassets.androidplatform.net")
                 }
             }
         }
