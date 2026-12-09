@@ -190,6 +190,64 @@ jobs:
           curl --fail --location --retry 3 https://raw.githubusercontent.com/fahimhowi/xerath/main/native/XerathWebActivity.kt --output "$TARGET"
           echo "Bundled local Xerath app UI applied; no external AI Studio page is displayed."
 
+      - name: Register Xerath native screen as the app launcher
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+
+          manifest = Path("extracted/android-project/app/src/main/AndroidManifest.xml")
+          ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
+          android = "{http://schemas.android.com/apk/res/android}"
+          tree = ET.parse(manifest)
+          root = tree.getroot()
+          app = root.find("application")
+          if app is None:
+              raise SystemExit("Android application element not found")
+
+          target_name = ".ui.XerathWebActivity"
+          target = None
+          for activity in list(app):
+              if activity.tag not in ("activity", "activity-alias"):
+                  continue
+              name = activity.get(android + "name", "")
+              if name in (target_name, "com.xerath.keyboard.ui.XerathWebActivity"):
+                  target = activity
+              for intent in list(activity.findall("intent-filter")):
+                  actions = {n.get(android + "name") for n in intent.findall("action")}
+                  categories = {n.get(android + "name") for n in intent.findall("category")}
+                  if "android.intent.action.MAIN" in actions and "android.intent.category.LAUNCHER" in categories:
+                      activity.remove(intent)
+
+          if target is None:
+              target = ET.SubElement(app, "activity")
+              target.set(android + "name", target_name)
+          target.set(android + "exported", "true")
+          target.set(android + "label", "XERATH")
+          intent = ET.SubElement(target, "intent-filter")
+          action = ET.SubElement(intent, "action")
+          action.set(android + "name", "android.intent.action.MAIN")
+          category = ET.SubElement(intent, "category")
+          category.set(android + "name", "android.intent.category.LAUNCHER")
+
+          tree.write(manifest, encoding="utf-8", xml_declaration=True)
+          verify = ET.parse(manifest).getroot()
+          launcher = []
+          for activity in verify.find("application"):
+              if activity.tag not in ("activity", "activity-alias"):
+                  continue
+              for intent in activity.findall("intent-filter"):
+                  actions = {n.get(android + "name") for n in intent.findall("action")}
+                  categories = {n.get(android + "name") for n in intent.findall("category")}
+                  if "android.intent.action.MAIN" in actions and "android.intent.category.LAUNCHER" in categories:
+                      launcher.append(activity.get(android + "name"))
+          if launcher != [target_name]:
+              raise SystemExit("Expected XerathWebActivity to be the only launcher; found: " + repr(launcher))
+          print("Verified: XerathWebActivity is the only app launcher.")
+          PY
+
       - name: Configure Firebase Android services
         shell: bash
         run: |
