@@ -228,7 +228,7 @@ public static class XerathPrototypeBuilder
         for (int i=0;i<3;i++)
             MakeTrafficCar("Main Road Traffic Reverse " + i, new Vector3(-4.2f,0.75f,88f-i*72f), false, -4.2f-i*0.3f, -102f, 102f, -4.2f, new Color(0.22f,0.48f,0.32f));
 
-        foreach (var trafficCar in FindObjectsOfType<TrafficVehicle>())
+        foreach (var trafficCar in UnityEngine.Object.FindObjectsOfType<TrafficVehicle>())
         {
             trafficCar.weather = weather;
             trafficCar.signal = trafficSignal.GetComponent<CityTrafficSignal>();
@@ -410,7 +410,7 @@ public static class XerathPrototypeBuilder
         aircraftController.player = player.transform;
         aircraftController.hero = motor;
         aircraftController.followCamera = follow;
-        var boats = FindObjectsOfType<BoatController>();
+        var boats = UnityEngine.Object.FindObjectsOfType<BoatController>();
         foreach (var boat in boats)
         {
             boat.player = player.transform;
@@ -477,12 +477,12 @@ public static class XerathPrototypeBuilder
             float wy = 1.7f + floor*3.1f;
             float wz = z + depth*0.5f + 0.07f;
             MakeCube(name+" Window "+floor+" "+col, new Vector3(wx,wy,wz),
-                new Vector3(1.05f,1.25f,0.10f), glass);
+                new Vector3(1.05f,1.25f,0.10f), glass.color);
             MakeCube(name+" Window Sill "+floor+" "+col, new Vector3(wx,wy-0.68f,wz+0.04f),
-                new Vector3(1.2f,0.10f,0.18f), trim);
+                new Vector3(1.2f,0.10f,0.18f), trim.color);
         }
         MakeCube(name+" Roof Edge", new Vector3(x,height+0.12f,z),
-            new Vector3(width+0.35f,0.24f,depth+0.35f), trim);
+            new Vector3(width+0.35f,0.24f,depth+0.35f), trim.color);
     }
 
     static void MakeStreetLight(string name, Vector3 position)
