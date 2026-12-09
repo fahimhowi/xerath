@@ -4,21 +4,52 @@ using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
 
+[InitializeOnLoad]
 public class XerathCloudBuildPreprocessor : IPreprocessBuildWithReport
 {
     const string ScenePath = "Assets/Scenes/XerathCityPrototype.unity";
 
     public int callbackOrder => -1000;
 
-    // Configure this as the Unity Build Automation Pre-Export Method when available.
-    // This method also remains callable by Unity Cloud Build's pre-export hook.
-    public static void PreExport()
+    // Unity Cloud Build may not invoke a configured Pre-Export method.
+    // Ensure the scene is generated as soon as the Editor loads the scripts.
+    static XerathCloudBuildPreprocessor()
     {
-        XerathPrototypeBuilder.Build();
+        EditorApplication.delayCall += EnsureSceneBeforeBuild;
+    }
+
+    [InitializeOnLoadMethod]
+    static void QueueSceneSetup()
+    {
+        EditorApplication.delayCall += EnsureSceneBeforeBuild;
+    }
+
+    static void EnsureSceneBeforeBuild()
+    {
+        if (EditorApplication.isCompiling || EditorApplication.isUpdating)
+        {
+            EditorApplication.delayCall += EnsureSceneBeforeBuild;
+            return;
+        }
+
+        if (!IsSceneReady())
+        {
+            Debug.Log("XERATH scene missing or disabled. Generating it during Editor initialization.");
+            XerathPrototypeBuilder.Build();
+        }
+
         FinalizeBuildSetup();
     }
 
-    // Fallback: create/register the scene automatically when Unity starts its player build.
+    // Optional Unity Build Automation Pre-Export Method.
+    public static void PreExport()
+    {
+        if (!IsSceneReady())
+            XerathPrototypeBuilder.Build();
+
+        FinalizeBuildSetup();
+    }
+
     public void OnPreprocessBuild(BuildReport report)
     {
         if (!IsSceneReady())
