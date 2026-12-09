@@ -79,13 +79,13 @@ class XerathWebActivity : AppCompatActivity() {
                     request: WebResourceRequest
                 ): Boolean {
                     val host = request.url.host.orEmpty()
-                    return host != "appassets.androidplatform.net"
+                    return !(request.url.scheme == "http" && host == "127.0.0.1" && request.url.port == 3000)
                 }
             }
         }
 
         setContentView(webView)
-        webView.loadUrl("https://appassets.androidplatform.net/assets/xerath/index.html")
+        webView.loadUrl("http://127.0.0.1:3000")
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
