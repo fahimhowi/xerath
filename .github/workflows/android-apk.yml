@@ -245,10 +245,38 @@ jobs:
               s = s.replace('dependencies {', 'dependencies {' + nl + '    implementation("com.google.android.gms:play-services-auth:21.3.0")', 1)
           p.write_text(s, encoding="utf-8")
           manifest = Path("extracted/android-project/app/src/main/AndroidManifest.xml")
-          m = manifest.read_text(encoding="utf-8")
-          if 'android.permission.INTERNET' not in m:
-              m = m.replace('<manifest xmlns:android="http://schemas.android.com/apk/res/android">', '<manifest xmlns:android="http://schemas.android.com/apk/res/android">\n    <uses-permission android:name="android.permission.INTERNET" />')
-          manifest.write_text(m, encoding="utf-8")
+          if not manifest.is_file():
+              raise SystemExit(f"AndroidManifest.xml not found: {manifest}")
+          import xml.etree.ElementTree as ET
+          ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
+          tree = ET.parse(manifest)
+          root = tree.getroot()
+          if root.tag != "manifest":
+              raise SystemExit("Invalid Android manifest: root element is not <manifest>")
+          android_ns = "{http://schemas.android.com/apk/res/android}"
+          existing = {
+              node.get(android_ns + "name")
+              for node in root.findall("uses-permission")
+          }
+          required = (
+              "android.permission.INTERNET",
+              "android.permission.ACCESS_NETWORK_STATE",
+          )
+          for permission in required:
+              if permission not in existing:
+                  node = ET.Element("uses-permission")
+                  node.set(android_ns + "name", permission)
+                  root.insert(0, node)
+          tree.write(manifest, encoding="utf-8", xml_declaration=True)
+          check = ET.parse(manifest).getroot()
+          final_permissions = {
+              node.get(android_ns + "name")
+              for node in check.findall("uses-permission")
+          }
+          missing = set(required) - final_permissions
+          if missing:
+              raise SystemExit("Required Android permissions missing: " + ", ".join(sorted(missing)))
+          print("Verified Android INTERNET and ACCESS_NETWORK_STATE permissions in source manifest.")
           PY
           TARGET="extracted/android-project/app/src/main/java/com/xerath/keyboard/ui"
           curl --fail --location --retry 3 https://raw.githubusercontent.com/fahimhowi/xerath/main/native/XerathFirebase.kt --output "$TARGET/XerathFirebase.kt"
