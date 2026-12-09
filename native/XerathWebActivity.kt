@@ -85,7 +85,7 @@ class XerathWebActivity : AppCompatActivity() {
         }
 
         setContentView(webView)
-        webView.loadUrl("http://127.0.0.1:3000")
+        webView.loadUrl("https://appassets.androidplatform.net/assets/xerath/index.html")
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
